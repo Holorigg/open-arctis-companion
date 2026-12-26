@@ -8,10 +8,15 @@ pub mod models;
 pub mod protocol;
 pub mod storage;
 pub mod transport;
+pub mod updater;
 
 use crate::autostart::{
     detect_system_language, is_autostart_enabled, list_running_process_names,
-    resolve_effective_language, send_windows_toast, set_autostart_enabled,
+    resolve_effective_language, send_windows_toast, set_autostart_enabled, SingleInstanceGuard,
+};
+use crate::updater::{
+    check_for_updates as run_update_check, cleanup_old_executable, download_and_install_update,
+    now_epoch_secs, should_auto_check, UpdateCheckResultDto,
 };
 use crate::firmware::{evaluate_firmware_status, FirmwareStatusDto};
 use crate::game_profiles::GameProfilesConfig;
@@ -45,6 +50,9 @@ use tracing::{debug, error, info, warn};
 pub struct AppBackend {
     pub db: Arc<AppDatabase>,
     pub session: Mutex<Option<Arc<dyn DeviceSession>>>,
+    pub connect_lock: tokio::sync::Mutex<()>,
+    pub single_instance: Mutex<Option<SingleInstanceGuard>>,
+    pub pending_update: Mutex<Option<UpdateCheckResultDto>>,
     pub discovered: Mutex<Vec<DiscoveredDevice>>,
     pub connected_row_id: Mutex<Option<String>>,
     pub last_connected_target: Mutex<Option<(u64, String)>>,
@@ -98,6 +106,7 @@ pub struct ConnectedHistoryDto {
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AppSettingsDto {
+    pub app_version: String,
     pub language: String,
     pub system_language: String,
     pub minimize_to_tray: bool,
@@ -106,6 +115,7 @@ pub struct AppSettingsDto {
     pub autostart_enabled: bool,
     pub low_battery_alerts: bool,
     pub auto_reconnect: bool,
+    pub auto_check_updates: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -581,6 +591,7 @@ async fn establish_connection_internal(
     address_str: &str,
     name: &str,
 ) -> Result<HeadsetPayloadDto, String> {
+    let _connect_guard = backend.connect_lock.lock().await;
     let variant = {
         let list = backend.discovered.lock();
         list.iter()
@@ -647,6 +658,7 @@ async fn establish_connection_internal(
 #[tauri::command]
 fn get_app_settings(backend: State<'_, Arc<AppBackend>>) -> AppSettingsDto {
     AppSettingsDto {
+        app_version: env!("CARGO_PKG_VERSION").into(),
         language: backend
             .db
             .get_setting("language")
@@ -684,7 +696,79 @@ fn get_app_settings(backend: State<'_, Arc<AppBackend>>) -> AppSettingsDto {
             .flatten()
             .map(|v| v == "true")
             .unwrap_or(true),
+        auto_check_updates: backend
+            .db
+            .get_setting("auto_check_updates")
+            .ok()
+            .flatten()
+            .map(|v| v == "true")
+            .unwrap_or(true),
     }
+}
+
+#[tauri::command]
+async fn check_for_updates(
+    app: AppHandle,
+    backend: State<'_, Arc<AppBackend>>,
+) -> Result<UpdateCheckResultDto, String> {
+    let res = tokio::task::spawn_blocking(run_update_check)
+        .await
+        .map_err(|e| e.to_string())?
+        .map_err(|e| e.to_string())?;
+    let _ = backend
+        .db
+        .set_setting("last_update_check_epoch", &now_epoch_secs().to_string());
+    if res.update_available {
+        *backend.pending_update.lock() = Some(res.clone());
+        let _ = app.emit("update-available", &res);
+    } else {
+        *backend.pending_update.lock() = None;
+    }
+    Ok(res)
+}
+
+#[tauri::command]
+fn get_pending_update(backend: State<'_, Arc<AppBackend>>) -> Option<UpdateCheckResultDto> {
+    backend.pending_update.lock().clone()
+}
+
+#[tauri::command]
+async fn install_pending_update(
+    app: AppHandle,
+    backend: State<'_, Arc<AppBackend>>,
+) -> Result<(), String> {
+    let info = backend
+        .pending_update
+        .lock()
+        .clone()
+        .ok_or_else(|| "No pending update available".to_string())?;
+
+    // Disconnect headset cleanly before replacing/restarting so RFCOMM closes immediately
+    let old_sess = backend.session.lock().take();
+    if let Some(sess) = old_sess {
+        sess.disconnect().await;
+    }
+
+    let app_prog = app.clone();
+    let bk_lock = backend.inner().clone();
+    tokio::task::spawn_blocking(move || {
+        download_and_install_update(
+            &info,
+            |prog| {
+                let _ = app_prog.emit("update-progress", &prog);
+            },
+            move || {
+                // Release SingleInstanceGuard before spawning the new executable
+                bk_lock.single_instance.lock().take();
+            },
+        )
+    })
+    .await
+    .map_err(|e| e.to_string())?
+    .map_err(|e| e.to_string())?;
+
+    app.exit(0);
+    Ok(())
 }
 
 #[tauri::command]
@@ -1351,6 +1435,46 @@ fn spawn_background_watchers(app: AppHandle, backend: Arc<AppBackend>) {
             }
         }
     });
+
+    // 3. Automatic Daily Update Check (once per 24h, non-blocking)
+    let app_upd = app.clone();
+    let bk_upd = backend.clone();
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(Duration::from_secs(8)).await;
+        let enabled = bk_upd
+            .db
+            .get_setting("auto_check_updates")
+            .ok()
+            .flatten()
+            .map(|v| v == "true")
+            .unwrap_or(true);
+        if !enabled {
+            return;
+        }
+        let last = bk_upd
+            .db
+            .get_setting("last_update_check_epoch")
+            .ok()
+            .flatten()
+            .and_then(|s| s.parse::<u64>().ok())
+            .unwrap_or(0);
+        if !should_auto_check(last, now_epoch_secs()) {
+            return;
+        }
+        if let Ok(Ok(res)) = tokio::task::spawn_blocking(run_update_check).await {
+            let _ = bk_upd
+                .db
+                .set_setting("last_update_check_epoch", &now_epoch_secs().to_string());
+            if res.update_available {
+                info!(
+                    "Update available: v{} -> v{}",
+                    res.current_version, res.latest_version
+                );
+                *bk_upd.pending_update.lock() = Some(res.clone());
+                let _ = app_upd.emit("update-available", &res);
+            }
+        }
+    });
 }
 
 async fn apply_profile_preset_to_targets(
@@ -1387,12 +1511,20 @@ async fn apply_profile_preset_to_targets(
 }
 
 pub fn run() {
+    // Enforce single instance so two processes never fight over the headset's RFCOMM channel.
+    // If another instance is already running (even hidden in tray), focus it and exit cleanly.
+    let Some(single_instance) = SingleInstanceGuard::acquire_or_focus_existing() else {
+        return;
+    };
+
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
                 .unwrap_or_else(|_| "open_arctis_companion_lib=info".into()),
         )
         .init();
+
+    cleanup_old_executable();
 
     let start_minimized = std::env::args().any(|a| a == "--minimized");
 
@@ -1402,6 +1534,9 @@ pub fn run() {
     let backend = Arc::new(AppBackend {
         db,
         session: Mutex::new(None),
+        connect_lock: tokio::sync::Mutex::new(()),
+        single_instance: Mutex::new(Some(single_instance)),
+        pending_update: Mutex::new(None),
         discovered: Mutex::new(Vec::new()),
         connected_row_id: Mutex::new(None),
         last_connected_target: Mutex::new(None),
@@ -1524,6 +1659,9 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             get_app_settings,
             set_app_setting,
+            check_for_updates,
+            get_pending_update,
+            install_pending_update,
             scan_devices,
             connect_device,
             disconnect_device,

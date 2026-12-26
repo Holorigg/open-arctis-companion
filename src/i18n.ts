@@ -296,6 +296,20 @@ const EN: Dict = {
   winMinimize: "Minimize",
   winMaximize: "Maximize",
   winClose: "Close",
+  // Built-in Updater
+  autoCheckUpdatesTitle: "Auto-Check for Updates",
+  autoCheckUpdatesDesc:
+    "Check GitHub Releases once per day and verify downloads with SHA-256.",
+  checkUpdatesBtn: "Check for Updates",
+  checkingUpdates: "Checking...",
+  appUpToDate: "You are on the latest version",
+  updateAvailableTitle: "Update Available",
+  installUpdateBtn: "Update Now",
+  releaseNotesBtn: "Release Notes",
+  updStageChecksum: "Fetching SHA-256 checksums...",
+  updStageDownloading: "Downloading update",
+  updStageVerifying: "Verifying SHA-256 signature...",
+  updStageInstalling: "Installing & restarting...",
 };
 
 const DICT: Record<Lang, Dict> = {
@@ -523,6 +537,19 @@ const DICT: Record<Lang, Dict> = {
     winMinimize: "Свернуть",
     winMaximize: "Развернуть",
     winClose: "Закрыть",
+    autoCheckUpdatesTitle: "Автопроверка обновлений",
+    autoCheckUpdatesDesc:
+      "Проверять GitHub Releases раз в сутки с проверкой контрольной суммы SHA-256.",
+    checkUpdatesBtn: "Проверить обновления",
+    checkingUpdates: "Проверка...",
+    appUpToDate: "Установлена последняя версия",
+    updateAvailableTitle: "Доступно обновление",
+    installUpdateBtn: "Обновить сейчас",
+    releaseNotesBtn: "Что нового",
+    updStageChecksum: "Загрузка SHA-256...",
+    updStageDownloading: "Загрузка обновления",
+    updStageVerifying: "Проверка SHA-256...",
+    updStageInstalling: "Установка и перезапуск...",
   },
   uk: {
     ...EN,
@@ -728,6 +755,15 @@ const DICT: Record<Lang, Dict> = {
     winMinimize: "Згорнути",
     winMaximize: "Розгорнути",
     winClose: "Закрити",
+    autoCheckUpdatesTitle: "Автоперевірка оновлень",
+    autoCheckUpdatesDesc:
+      "Перевіряти GitHub Releases раз на добу з перевіркою SHA-256.",
+    checkUpdatesBtn: "Перевірити оновлення",
+    checkingUpdates: "Перевірка...",
+    appUpToDate: "Встановлено останню версію",
+    updateAvailableTitle: "Доступне оновлення",
+    installUpdateBtn: "Оновити зараз",
+    releaseNotesBtn: "Що нового",
   },
   de: {
     ...EN,

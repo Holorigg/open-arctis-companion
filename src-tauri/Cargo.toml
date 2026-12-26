@@ -1,6 +1,6 @@
 [package]
 name = "open-arctis-companion"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 license = "GPL-3.0-only"
 description = "Open-source native Windows Bluetooth companion app for Arctis headsets (Rust + Tauri v2)"
@@ -34,6 +34,10 @@ open = "5"
 image = { version = "0.25", default-features = false, features = ["png", "webp"] }
 parking_lot = "0.12"
 async-trait = "0.1"
+sha2 = "0.10"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
 
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.58", features = [
@@ -42,7 +46,9 @@ windows = { version = "0.58", features = [
     "Win32_Devices_Bluetooth",
     "Win32_System_IO",
     "Win32_System_Registry",
+    "Win32_Security",
     "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Threading",
     "Win32_UI_WindowsAndMessaging",
     "Devices_Bluetooth",
     "Devices_Bluetooth_Advertisement",

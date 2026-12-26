@@ -6,6 +6,7 @@ import type {
   ConnectedHistoryDto,
   FamilyCapabilities,
   HeadsetPayloadDto,
+  UpdateCheckResultDto,
 } from "../types";
 import { CheckIcon, ToggleSwitch, TrashIcon } from "./Controls";
 
@@ -28,6 +29,11 @@ export function SettingsView({
   payload,
   caps,
   appSettings,
+  pendingUpdate,
+  checkingUpdates,
+  updating,
+  onCheckUpdates,
+  onInstallUpdate,
   onCommand,
   onChangeAppSetting,
   onToast,
@@ -36,6 +42,11 @@ export function SettingsView({
   payload: HeadsetPayloadDto | null;
   caps: FamilyCapabilities | null;
   appSettings: AppSettingsDto;
+  pendingUpdate: UpdateCheckResultDto | null;
+  checkingUpdates: boolean;
+  updating: boolean;
+  onCheckUpdates: () => void;
+  onInstallUpdate: () => void;
   onCommand: (cmd: Record<string, unknown>) => void;
   onChangeAppSetting: (key: string, value: string) => Promise<void>;
   onToast: (msg: string, isErr?: boolean) => void;
@@ -373,7 +384,22 @@ export function SettingsView({
         <div className="divider" />
 
         <div className="card-row-between">
-          <div>
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <div style={{ fontSize: 13.5, fontWeight: 500 }}>
+              {t(lang, "autoCheckUpdatesTitle")}
+            </div>
+            <p className="card-desc">{t(lang, "autoCheckUpdatesDesc")}</p>
+          </div>
+          <ToggleSwitch
+            checked={appSettings.autoCheckUpdates}
+            onChange={(v) => onChangeAppSetting("auto_check_updates", v ? "true" : "false")}
+          />
+        </div>
+
+        <div className="divider" />
+
+        <div className="card-row-between">
+          <div style={{ minWidth: 0, flex: 1 }}>
             <div style={{ fontSize: 13.5, fontWeight: 500 }}>{t(lang, "privacy")}</div>
             <p className="card-desc">{t(lang, "privacyDesc")}</p>
           </div>
@@ -464,14 +490,41 @@ export function SettingsView({
         </section>
       )}
 
-      {/* About */}
+      {/* About & Updates */}
       <section className="card">
         <div className="card-header">
           <span className="card-title">{t(lang, "about")}</span>
-          <span className="pill pill-purple">v1.0.0 • GPL-3.0</span>
+          <span className="pill pill-purple">v{appSettings.appVersion} • GPL-3.0</span>
         </div>
         <p className="card-desc">{t(lang, "aboutDesc")}</p>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            disabled={checkingUpdates || updating}
+            onClick={onCheckUpdates}
+          >
+            {checkingUpdates ? t(lang, "checkingUpdates") : t(lang, "checkUpdatesBtn")}
+          </button>
+          {pendingUpdate && pendingUpdate.updateAvailable && (
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              disabled={updating}
+              onClick={onInstallUpdate}
+            >
+              {t(lang, "installUpdateBtn")} (v{pendingUpdate.latestVersion})
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() =>
+              api.openExternalUrl("https://github.com/Holorigg/open-arctis-companion")
+            }
+          >
+            GitHub
+          </button>
           <button
             type="button"
             className="btn btn-secondary btn-sm"

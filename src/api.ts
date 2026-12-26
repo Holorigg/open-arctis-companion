@@ -9,6 +9,8 @@ import type {
   EqPresetDto,
   GameProfilesConfig,
   HeadsetPayloadDto,
+  UpdateCheckResultDto,
+  UpdateProgressDto,
 } from "./types";
 
 export const api = {
@@ -53,6 +55,17 @@ export const api = {
     invoke<void>("forget_connected_history", { id }),
   openExternalUrl: (url: string) =>
     invoke<void>("open_external_url", { url }),
+  checkForUpdates: () => invoke<UpdateCheckResultDto>("check_for_updates"),
+  getPendingUpdate: () => invoke<UpdateCheckResultDto | null>("get_pending_update"),
+  installPendingUpdate: () => invoke<void>("install_pending_update"),
   onHeadsetState: (cb: (payload: HeadsetPayloadDto) => void): Promise<UnlistenFn> =>
     listen<HeadsetPayloadDto>("headset-state", (e) => cb(e.payload)),
+  onUpdateAvailable: (
+    cb: (info: UpdateCheckResultDto) => void
+  ): Promise<UnlistenFn> =>
+    listen<UpdateCheckResultDto>("update-available", (e) => cb(e.payload)),
+  onUpdateProgress: (
+    cb: (prog: UpdateProgressDto) => void
+  ): Promise<UnlistenFn> =>
+    listen<UpdateProgressDto>("update-progress", (e) => cb(e.payload)),
 };

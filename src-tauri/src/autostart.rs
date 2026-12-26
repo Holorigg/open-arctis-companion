@@ -9,6 +9,80 @@ use tracing::{debug, warn};
 
 const RUN_SUBKEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 const RUN_VALUE_NAME: &str = "OpenArctisCompanion";
+const SINGLE_INSTANCE_MUTEX: &str = r"Local\OpenArctisCompanion_SingleInstance_Mutex_v1";
+
+/// RAII handle holding the Windows named mutex that prevents two instances from
+/// competing for the headset's single Bluetooth RFCOMM SPP channel.
+pub struct SingleInstanceGuard {
+    #[cfg(windows)]
+    handle: isize,
+}
+
+impl SingleInstanceGuard {
+    /// Try to acquire the single-instance lock.
+    /// If another instance is already running, brings its window to the foreground
+    /// (even if minimized/hidden to the system tray) and returns `None`.
+    pub fn acquire_or_focus_existing() -> Option<Self> {
+        #[cfg(windows)]
+        {
+            use windows::core::PCWSTR;
+            use windows::Win32::Foundation::{CloseHandle, GetLastError, ERROR_ALREADY_EXISTS};
+            use windows::Win32::System::Threading::CreateMutexW;
+            use windows::Win32::UI::WindowsAndMessaging::{
+                FindWindowW, SetForegroundWindow, ShowWindow, SW_RESTORE, SW_SHOW,
+            };
+
+            let name_w: Vec<u16> = SINGLE_INSTANCE_MUTEX
+                .encode_utf16()
+                .chain(Some(0))
+                .collect();
+            unsafe {
+                let Ok(handle) = CreateMutexW(None, true, PCWSTR(name_w.as_ptr())) else {
+                    return Some(Self { handle: 0 });
+                };
+                if GetLastError() == ERROR_ALREADY_EXISTS {
+                    let _ = CloseHandle(handle);
+                    // Wake up existing window (works even when hidden to system tray)
+                    let title_w: Vec<u16> = "Open Arctis Companion"
+                        .encode_utf16()
+                        .chain(Some(0))
+                        .collect();
+                    if let Ok(hwnd) = FindWindowW(PCWSTR::null(), PCWSTR(title_w.as_ptr())) {
+                        if !hwnd.0.is_null() {
+                            let _ = ShowWindow(hwnd, SW_SHOW);
+                            let _ = ShowWindow(hwnd, SW_RESTORE);
+                            let _ = SetForegroundWindow(hwnd);
+                        }
+                    }
+                    return None;
+                }
+                Some(Self {
+                    handle: handle.0 as isize,
+                })
+            }
+        }
+        #[cfg(not(windows))]
+        {
+            Some(Self {})
+        }
+    }
+}
+
+impl Drop for SingleInstanceGuard {
+    fn drop(&mut self) {
+        #[cfg(windows)]
+        if self.handle != 0 {
+            use windows::Win32::Foundation::{CloseHandle, HANDLE};
+            use windows::Win32::System::Threading::ReleaseMutex;
+            unsafe {
+                let h = HANDLE(self.handle as *mut core::ffi::c_void);
+                let _ = ReleaseMutex(h);
+                let _ = CloseHandle(h);
+            }
+            self.handle = 0;
+        }
+    }
+}
 
 pub fn is_autostart_enabled() -> bool {
     #[cfg(windows)]

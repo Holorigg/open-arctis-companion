@@ -7,6 +7,8 @@ import {
   type DiscoveredDeviceDto,
   type EqPresetDto,
   type HeadsetPayloadDto,
+  type UpdateCheckResultDto,
+  type UpdateProgressDto,
 } from "./types";
 import { TitleBar } from "./components/TitleBar";
 import { DeviceSidebar, type NavTab } from "./components/DeviceSidebar";
@@ -20,6 +22,7 @@ import { DiscoveryView } from "./components/DiscoveryView";
 
 export default function App() {
   const [appSettings, setAppSettings] = useState<AppSettingsDto>({
+    appVersion: "1.0.1",
     language: "auto",
     systemLanguage: "en",
     minimizeToTray: true,
@@ -28,7 +31,12 @@ export default function App() {
     autostartEnabled: false,
     lowBatteryAlerts: true,
     autoReconnect: true,
+    autoCheckUpdates: true,
   });
+  const [pendingUpdate, setPendingUpdate] = useState<UpdateCheckResultDto | null>(null);
+  const [updateDismissed, setUpdateDismissed] = useState(false);
+  const [updateProgress, setUpdateProgress] = useState<UpdateProgressDto | null>(null);
+  const [checkingUpdates, setCheckingUpdates] = useState(false);
   const [devices, setDevices] = useState<DiscoveredDeviceDto[]>([]);
   const [scanning, setScanning] = useState(false);
   const [connectingAddr, setConnectingAddr] = useState<string | null>(null);
@@ -52,18 +60,69 @@ export default function App() {
     return () => window.clearTimeout(id);
   }, [toast]);
 
-  // Subscribe to live Rust headset state notifications
+  // Subscribe to live Rust headset state & updater notifications
   useEffect(() => {
-    let unlisten: (() => void) | null = null;
+    let unlistenState: (() => void) | null = null;
+    let unlistenUpd: (() => void) | null = null;
+    let unlistenProg: (() => void) | null = null;
     api.onHeadsetState((payload) => {
       setHeadset(payload);
     }).then((fn) => {
-      unlisten = fn;
+      unlistenState = fn;
+    });
+    api.onUpdateAvailable((info) => {
+      setPendingUpdate(info);
+      setUpdateDismissed(false);
+    }).then((fn) => {
+      unlistenUpd = fn;
+    });
+    api.onUpdateProgress((prog) => {
+      setUpdateProgress(prog);
+    }).then((fn) => {
+      unlistenProg = fn;
+    });
+    api.getPendingUpdate().then((cached) => {
+      if (cached && cached.updateAvailable) {
+        setPendingUpdate(cached);
+      }
     });
     return () => {
-      if (unlisten) unlisten();
+      if (unlistenState) unlistenState();
+      if (unlistenUpd) unlistenUpd();
+      if (unlistenProg) unlistenProg();
     };
   }, []);
+
+  const handleCheckUpdates = useCallback(async () => {
+    if (checkingUpdates) return;
+    setCheckingUpdates(true);
+    try {
+      const res = await api.checkForUpdates();
+      if (res.updateAvailable) {
+        setPendingUpdate(res);
+        setUpdateDismissed(false);
+        showToast(`${t(lang, "updateAvailableTitle")}: v${res.latestVersion}`);
+      } else {
+        setPendingUpdate(null);
+        showToast(`${t(lang, "appUpToDate")} (v${res.currentVersion})`);
+      }
+    } catch (e) {
+      showToast(String(e), true);
+    } finally {
+      setCheckingUpdates(false);
+    }
+  }, [checkingUpdates, lang, showToast]);
+
+  const handleInstallUpdate = useCallback(async () => {
+    if (updateProgress) return;
+    setUpdateProgress({ stage: "checksum", downloadedBytes: 0, totalBytes: null });
+    try {
+      await api.installPendingUpdate();
+    } catch (e) {
+      setUpdateProgress(null);
+      showToast(String(e), true);
+    }
+  }, [updateProgress, showToast]);
 
   const connectTarget = useCallback(
     async (dev: DiscoveredDeviceDto) => {
@@ -151,9 +210,65 @@ export default function App() {
 
   const caps = headset ? getFamilyCapabilities(headset.state.family) : null;
 
+  const updateProgressLabel = updateProgress
+    ? updateProgress.stage === "checksum"
+      ? t(lang, "updStageChecksum")
+      : updateProgress.stage === "verifying"
+      ? t(lang, "updStageVerifying")
+      : updateProgress.stage === "installing"
+      ? t(lang, "updStageInstalling")
+      : `${t(lang, "updStageDownloading")}${
+          updateProgress.totalBytes
+            ? ` (${Math.min(
+                100,
+                Math.round((updateProgress.downloadedBytes / updateProgress.totalBytes) * 100)
+              )}%)`
+            : ""
+        }`
+    : null;
+
   return (
     <div className="app-root">
       <TitleBar lang={lang} deviceName={headset?.state.display_name} />
+
+      {pendingUpdate && pendingUpdate.updateAvailable && !updateDismissed && (
+        <div className="update-banner">
+          <div className="update-banner-left">
+            <span className="pill pill-orange">v{pendingUpdate.latestVersion}</span>
+            <span className="update-banner-text">
+              {updateProgressLabel ??
+                `${t(lang, "updateAvailableTitle")}: v${pendingUpdate.currentVersion} → v${pendingUpdate.latestVersion}`}
+            </span>
+          </div>
+          <div className="update-banner-actions">
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              disabled={updateProgress !== null}
+              onClick={handleInstallUpdate}
+            >
+              {updateProgress ? "..." : t(lang, "installUpdateBtn")}
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => api.openExternalUrl(pendingUpdate.releaseUrl)}
+            >
+              {t(lang, "releaseNotesBtn")}
+            </button>
+            {!updateProgress && (
+              <button
+                type="button"
+                className="icon-btn"
+                style={{ width: 26, height: 26 }}
+                onClick={() => setUpdateDismissed(true)}
+              >
+                ✕
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {showDiscovery || !headset || !caps ? (
         standaloneSettings ? (
@@ -173,6 +288,11 @@ export default function App() {
                 payload={null}
                 caps={null}
                 appSettings={appSettings}
+                pendingUpdate={pendingUpdate}
+                checkingUpdates={checkingUpdates}
+                updating={updateProgress !== null}
+                onCheckUpdates={handleCheckUpdates}
+                onInstallUpdate={handleInstallUpdate}
                 onCommand={handleCommand}
                 onChangeAppSetting={handleChangeAppSetting}
                 onToast={showToast}
@@ -278,6 +398,11 @@ export default function App() {
                 payload={headset}
                 caps={caps}
                 appSettings={appSettings}
+                pendingUpdate={pendingUpdate}
+                checkingUpdates={checkingUpdates}
+                updating={updateProgress !== null}
+                onCheckUpdates={handleCheckUpdates}
+                onInstallUpdate={handleInstallUpdate}
                 onCommand={handleCommand}
                 onChangeAppSetting={handleChangeAppSetting}
                 onToast={showToast}

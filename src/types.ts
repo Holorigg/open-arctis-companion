@@ -168,6 +168,7 @@ export interface ConnectedHistoryDto {
 }
 
 export interface AppSettingsDto {
+  appVersion: string;
   language: string;
   systemLanguage: string;
   minimizeToTray: boolean;
@@ -176,6 +177,26 @@ export interface AppSettingsDto {
   autostartEnabled: boolean;
   lowBatteryAlerts: boolean;
   autoReconnect: boolean;
+  autoCheckUpdates: boolean;
+}
+
+export interface UpdateCheckResultDto {
+  currentVersion: string;
+  latestVersion: string;
+  updateAvailable: boolean;
+  releaseUrl: string;
+  releaseNotes: string;
+  installFlavor: "windowsNsis" | "windowsPortable";
+  assetName: string | null;
+  assetUrl: string | null;
+  assetSize: number | null;
+  checksumUrl: string | null;
+}
+
+export interface UpdateProgressDto {
+  stage: "checksum" | "downloading" | "verifying" | "installing";
+  downloadedBytes: number;
+  totalBytes: number | null;
 }
 
 export interface FamilyCapabilities {

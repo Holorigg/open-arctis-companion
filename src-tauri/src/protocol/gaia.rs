@@ -258,6 +258,39 @@ impl GaiaSession {
         bt_name: String,
         bt_addr: u64,
     ) -> Result<Arc<Self>> {
+        let mut last_err = anyhow!("Failed to connect to {bt_name}");
+        for attempt in 1..=2 {
+            match Self::connect_once(variant, bt_name.clone(), bt_addr).await {
+                Ok(sess) => return Ok(sess),
+                Err(e) => {
+                    let msg = e.to_string();
+                    let transient_abort =
+                        msg.contains("WSAError=10053") || msg.contains("WSAError=10054");
+                    if attempt == 1 && transient_abort {
+                        warn!(
+                            "GAIA RFCOMM aborted on attempt 1 ({msg}) — retrying after 450ms..."
+                        );
+                        tokio::time::sleep(Duration::from_millis(450)).await;
+                        last_err = e;
+                        continue;
+                    }
+                    if transient_abort {
+                        return Err(anyhow!(
+                            "Bluetooth SPP link was closed by the headset (WSAError=10053). Make sure no other companion app (phone or another PC app) is currently connected to the headset."
+                        ));
+                    }
+                    return Err(e);
+                }
+            }
+        }
+        Err(last_err)
+    }
+
+    async fn connect_once(
+        variant: &'static DeviceVariant,
+        bt_name: String,
+        bt_addr: u64,
+    ) -> Result<Arc<Self>> {
         let initial = HeadsetState::new(
             variant.parsed_family(),
             bt_name.clone(),
@@ -294,7 +327,10 @@ impl GaiaSession {
         });
 
         // Handshake & initialize
-        session.handshake_and_init().await?;
+        if let Err(e) = session.handshake_and_init().await {
+            session.conn.close();
+            return Err(e);
+        }
 
         Ok(session)
     }
