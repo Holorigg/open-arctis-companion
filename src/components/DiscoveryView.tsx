@@ -44,7 +44,7 @@ const SUPPORTED_FAMILIES = [
     id: "NovaProOmni",
     title: "Arctis Nova Pro Omni",
     desc: "Airoha BLE/SPP — ANC, 10-Band EQ, Receiver/Transmitter FW",
-    img: "nova_pro_omni_selection",
+    img: "nova_pro_omni_black",
     guideKey: "guideNovaProOmni",
   },
 ];

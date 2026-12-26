@@ -55,7 +55,7 @@ impl DeviceFamily {
             Self::Nova3 => "nova_3_device_black_pc",
             Self::Nova7 => "nova_7_pairing",
             Self::NovaElite => "nova_elite_pairing",
-            Self::NovaProOmni => "nova_pro_omni_selection",
+            Self::NovaProOmni => "nova_pro_omni_black",
         }
     }
 
