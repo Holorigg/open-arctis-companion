@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+target/
+src-tauri/target/
+*.exe
+*.msi
+*.nsis
+
+# Local databases & runtime logs
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# OS & IDE noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo

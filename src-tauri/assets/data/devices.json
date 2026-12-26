@@ -1,0 +1,2442 @@
+{
+  "schema_version": "1.0",
+  "package": "com.steelseries.arctiscompanion",
+  "app_version": {
+    "name": "6.14.0",
+    "code": 26667,
+    "source": "jadx-src/sources/com/steelseries/arctiscompanion/BuildConfig.java"
+  },
+  "provenance": {
+    "xapk_sha256": "af9485802ff85f2648ff18551cb61db6f2970983532e787fe71ee8aa309e8fac",
+    "method": "Static JADX 1.5.7 decompilation of all five base dex files; device rows recovered from SQL seed literals; limits/feature switches read from BLE/transport service implementations and ViewModel defaults. Nothing was executed on a headset.",
+    "scope_note": "The app has five legacy device families plus the separately packaged Nova Pro Omni. Variants share one protocol family and service implementation; differences are in model IDs/color firmware fields, not separate BT services."
+  },
+  "protocol_families": {
+    "RTK_BBPRO": {
+      "devices": [
+        "Nova 5 / Nova 5X",
+        "Nova 3 Wireless / Nova 3P / Nova 3X",
+        "GameBuds / GameBuds X"
+      ],
+      "link": "Bluetooth Classic RFCOMM SPP, UUID 00001101-0000-1000-8000-00805f9b34fb (Consts.BLUETOOTH_SPP_UUID); SDK also contains BLE GATT path but app's RTKBluetoothService selects SPP.",
+      "transport_class": "RTKBluetoothService + com.realsil.sdk.bbpro.core.transportlayer.*",
+      "advertised_ble_uuid_filters": [
+        "used only for discovery; see variants"
+      ]
+    },
+    "GAIA_V1V2": {
+      "devices": [
+        "Nova 7 family"
+      ],
+      "link": "Bluetooth Classic RFCOMM; UUID preference: 00001101-0000-1000-8000-00805F9B34FB (SPP) then 00001107-D102-11E1-9B23-00025B00A5A5 (GAIA_LEGACY), fallback SPP.",
+      "transport_class": "QualcommGaiaClientImpl extends V1V2Vendor vendorId=10; com.qualcomm.qti.gaiaclient.core.gaia.core.transport.TransportProtocol.Rfcomm"
+    },
+    "AIROHA": {
+      "devices": [
+        "Nova Elite",
+        "Nova Pro Omni"
+      ],
+      "link": "Preferred BLE GATT because both registrations set bleSupported=true. Fallback/alternate constructor path is RFCOMM SPP 00001101-0000-1000-8000-00805f9b34fb.",
+      "ble_service_uuid": "5052494d-2dab-0341-6972-6f6861424c45",
+      "ble_chars": "first can-write characteristic and first can-notify characteristic discovered within the service; no fixed characteristic UUID is present in app source",
+      "ble_mtu": 512,
+      "transport_class": "AirohaClientImpl"
+    }
+  },
+  "variants": [
+    {
+      "family": "Nova5",
+      "id": "cffadfc8-6e85-4dcb-8f3a-74f72fe9e213",
+      "bluetooth_name": "SteelSeries Arctis Nova 5",
+      "display_name": "Arctis Nova 5",
+      "friendly_name_key": "device.arctisNova5.name",
+      "engine_product_id": 272114224,
+      "engine_name": "arctis_nova_5_rx",
+      "variant_group": "Nova 5",
+      "image_resources": [
+        "nova_5_device_black_pc",
+        "nova_5_device_black_playstation",
+        "nova_5_device_black_xbox",
+        "nova_5_device_white",
+        "nova_5_black_selection",
+        "nova_5_pairing"
+      ],
+      "ble_advertised_service_uuids": [
+        "00103822-3000-0000-0000-000000000000",
+        "00103822-5100-0000-0000-000000000000",
+        "00103822-6200-0000-0000-000000000000"
+      ],
+      "ble_only_discovery": true,
+      "colors": [
+        "BLACK",
+        "WHITE",
+        "UNKNOWN"
+      ],
+      "platforms": [
+        "PC",
+        "PLAYSTATION",
+        "XBOX",
+        "UNKNOWN"
+      ],
+      "capabilities": {
+        "battery": true,
+        "charging_status": true,
+        "connection_24ghz_status": true,
+        "firmware_version": true,
+        "factory_reset": true,
+        "save_profile": true,
+        "audio_mode": true,
+        "extended_range_mode": true,
+        "volume_limiter": true,
+        "microphone_volume": true,
+        "sidetone": true,
+        "microphone_mute_led_brightness": true,
+        "mute_brightness": true,
+        "eq_sync": true,
+        "parametric_eq": {
+          "protocol": "RTK_BBPRO",
+          "bands": 10,
+          "filter_count": 10,
+          "max_gain_db": 10.0,
+          "min_gain_db": -10.0,
+          "gain_step_db": 0.1,
+          "min_frequency_hz": 20,
+          "max_frequency_hz": 20000,
+          "disabled_frequency_hz": 20001,
+          "min_q": 0.2,
+          "max_q": 10.0,
+          "default_q": 1.414,
+          "notch_as_peaking": true,
+          "notch_q_multiplier": 1.59,
+          "type_codes": {
+            "peaking": 1,
+            "lowPass": 2,
+            "highPass": 3,
+            "lowShelving": 4,
+            "highShelving": 5
+          },
+          "peripherals": [
+            "SPEAKER_24GHZ",
+            "SPEAKER_BT"
+          ],
+          "editor": "no interactive custom-filter editor found; selects/searches/imports presets"
+        },
+        "anc": false,
+        "transparency": false,
+        "chatmix": false,
+        "wear_sense": false,
+        "button_remapping": false
+      },
+      "limits": {
+        "mic_volume": {
+          "min": 0,
+          "max": 15,
+          "step": 1,
+          "range_evidence": "Nova5BTService fields maxMicVolume=15, stepMicVolume=1; minMicVolume blank final => Java default 0"
+        },
+        "sidetone": {
+          "min": 0,
+          "max": 10,
+          "step": 1
+        },
+        "mute_brightness": {
+          "min": 0,
+          "max": 3,
+          "step": 1
+        },
+        "inactivity_timer_minutes": [
+          0,
+          1,
+          5,
+          10,
+          15,
+          30,
+          45,
+          60,
+          75,
+          90
+        ]
+      },
+      "evidence": [
+        "models/Consts.java:Consts.Nova5",
+        "services/bluetooth/devices/Nova5BTService.java:162-214,875-880,1475-1668",
+        "services/devices/di/LegacyDevicesDeviceRegistration.java:375-455"
+      ]
+    },
+    {
+      "family": "Nova5",
+      "id": "b0b91805-73a9-4a66-86c9-4b663043b0c6",
+      "bluetooth_name": "SteelSeries Arctis Nova 5X",
+      "display_name": "Arctis Nova 5X",
+      "friendly_name_key": "device.arctisNova5X.name",
+      "engine_product_id": 272114257,
+      "engine_name": "arctis_nova_5x_rx",
+      "variant_group": "Nova 5",
+      "image_resources": [
+        "nova_5_device_black_xbox",
+        "nova_5_device_black_pc",
+        "nova_5_device_white",
+        "nova_5_black_selection",
+        "nova_5_pairing"
+      ],
+      "ble_advertised_service_uuids": [
+        "00103822-3000-0000-0000-000000000000",
+        "00103822-5100-0000-0000-000000000000",
+        "00103822-6200-0000-0000-000000000000"
+      ],
+      "ble_only_discovery": true,
+      "colors": [
+        "BLACK",
+        "WHITE",
+        "UNKNOWN"
+      ],
+      "platforms": [
+        "PC",
+        "PLAYSTATION",
+        "XBOX",
+        "UNKNOWN"
+      ],
+      "capabilities": {
+        "battery": true,
+        "charging_status": true,
+        "connection_24ghz_status": true,
+        "firmware_version": true,
+        "factory_reset": true,
+        "save_profile": true,
+        "audio_mode": true,
+        "extended_range_mode": true,
+        "volume_limiter": true,
+        "microphone_volume": true,
+        "sidetone": true,
+        "microphone_mute_led_brightness": true,
+        "mute_brightness": true,
+        "eq_sync": true,
+        "parametric_eq": {
+          "protocol": "RTK_BBPRO",
+          "bands": 10,
+          "filter_count": 10,
+          "max_gain_db": 10.0,
+          "min_gain_db": -10.0,
+          "gain_step_db": 0.1,
+          "min_frequency_hz": 20,
+          "max_frequency_hz": 20000,
+          "disabled_frequency_hz": 20001,
+          "min_q": 0.2,
+          "max_q": 10.0,
+          "default_q": 1.414,
+          "notch_as_peaking": true,
+          "notch_q_multiplier": 1.59,
+          "type_codes": {
+            "peaking": 1,
+            "lowPass": 2,
+            "highPass": 3,
+            "lowShelving": 4,
+            "highShelving": 5
+          },
+          "peripherals": [
+            "SPEAKER_24GHZ",
+            "SPEAKER_BT"
+          ],
+          "editor": "no interactive custom-filter editor found; selects/searches/imports presets"
+        },
+        "anc": false,
+        "transparency": false,
+        "chatmix": false,
+        "wear_sense": false,
+        "button_remapping": false
+      },
+      "limits": {
+        "mic_volume": {
+          "min": 0,
+          "max": 15,
+          "step": 1
+        },
+        "sidetone": {
+          "min": 0,
+          "max": 10,
+          "step": 1
+        },
+        "mute_brightness": {
+          "min": 0,
+          "max": 3,
+          "step": 1
+        },
+        "inactivity_timer_minutes": [
+          0,
+          1,
+          5,
+          10,
+          15,
+          30,
+          45,
+          60,
+          75,
+          90
+        ]
+      },
+      "evidence": [
+        "models/Consts.java:Consts.Nova5",
+        "services/bluetooth/devices/Nova5BTService.java:1475-1668",
+        "services/database/DatabaseServiceImpl.java:308"
+      ]
+    },
+    {
+      "family": "GameBuds",
+      "id": "c651596a-0721-4cc0-8d17-3b5f0d2da524",
+      "bluetooth_name": "Arctis GameBuds",
+      "display_name": "Arctis GameBuds",
+      "friendly_name_key": "device.arctisGameBuds.name",
+      "engine_product_id": 272114446,
+      "engine_name": "arctis_gamebuds",
+      "variant_group": "GameBuds",
+      "colors": [
+        "BLACK",
+        "WHITE",
+        "ORANGE",
+        "MATCHA",
+        "YUZU",
+        "FORTNITE",
+        "UNKNOWN"
+      ],
+      "platform_art_variants": [
+        "pc",
+        "xbox",
+        "fortnite",
+        "glorange",
+        "matcha",
+        "yuzu"
+      ],
+      "image_resources": [
+        "gamebuds_device_black_pc",
+        "gamebuds_device_black_xbox",
+        "gamebuds_device_white_pc",
+        "gamebuds_left_bud_black",
+        "gamebuds_right_bud_black"
+      ],
+      "ble_advertised_service_uuids": [
+        "01103823-0E00-0000-0000-000000000000",
+        "01103823-0F00-0000-0000-000000000000",
+        "01103823-1C00-0000-0000-000000000000",
+        "01103823-1D00-0000-0000-000000000000"
+      ],
+      "ble_only_discovery": true,
+      "capabilities": {
+        "battery": true,
+        "charging_status": true,
+        "dual_buds_and_case_battery": true,
+        "firmware_version": true,
+        "serial_number": true,
+        "factory_reset": true,
+        "save_profile": true,
+        "audio_mode": true,
+        "extended_range_mode": false,
+        "volume_limiter": true,
+        "bluetooth_volume": true,
+        "volume_24ghz": true,
+        "microphone_volume": true,
+        "sidetone": true,
+        "microphone_mute": true,
+        "wear_sense_config": true,
+        "wear_sense_status": true,
+        "anc": true,
+        "noise_control": [
+          "ALL_OFF",
+          "TRANSPARENT",
+          "ANC"
+        ],
+        "anc_level": true,
+        "transparency_level": true,
+        "button_remapping": true,
+        "onboard_effects": true,
+        "eq_sync": true,
+        "parametric_eq": {
+          "protocol": "RTK_BBPRO",
+          "bands": 10,
+          "filter_count": 10,
+          "max_gain_db": 12.0,
+          "min_gain_db": -12.0,
+          "gain_step_db": 0.1,
+          "min_frequency_hz": 20,
+          "max_frequency_hz": 20000,
+          "disabled_frequency_hz": 20001,
+          "min_q": 0.2,
+          "max_q": 10.0,
+          "default_q": 1.414,
+          "notch_as_peaking": false,
+          "type_codes": {
+            "peaking": 1,
+            "lowPass": 2,
+            "highPass": 3,
+            "lowShelving": 4,
+            "highShelving": 5,
+            "notch": 6
+          },
+          "peripherals": [
+            "SPEAKER_24GHZ",
+            "SPEAKER_BT"
+          ],
+          "editor": "no interactive custom-filter editor found"
+        },
+        "mic_eq": false,
+        "chatmix": false
+      },
+      "limits": {
+        "mic_volume": {
+          "min": 1,
+          "max": 10,
+          "step": 1
+        },
+        "sidetone": {
+          "min": 0,
+          "max": 3,
+          "step": 1
+        },
+        "master_volume": {
+          "min": 0,
+          "max": 15,
+          "step": 1
+        },
+        "anc_level": {
+          "min": 1,
+          "max": 3,
+          "step": 1
+        },
+        "transparency_level": {
+          "min": 1,
+          "max": 3,
+          "step": 1
+        },
+        "inactivity_timer_minutes": [
+          0,
+          1,
+          5,
+          10,
+          15,
+          30,
+          45,
+          60,
+          75,
+          90
+        ]
+      },
+      "evidence": [
+        "models/Consts.java:Consts.GameBuds",
+        "services/bluetooth/devices/GameBudsBTService.java:235-269,338-608,2220-2400,2753-2772",
+        "models/device/gameBuds/GameBudsButtonAction.java",
+        "services/database/DatabaseServiceImpl.java:309-310"
+      ]
+    },
+    {
+      "family": "GameBuds",
+      "id": "181be447-0bc4-4bf0-91de-2f3c7bf60be4",
+      "bluetooth_name": "Arctis GameBuds X",
+      "display_name": "Arctis GameBuds X",
+      "friendly_name_key": "device.arctisGameBudsX.name",
+      "engine_product_id": 272114460,
+      "engine_name": "arctis_gamebuds_x",
+      "variant_group": "GameBuds",
+      "colors": [
+        "BLACK",
+        "WHITE",
+        "ORANGE",
+        "MATCHA",
+        "YUZU",
+        "FORTNITE",
+        "UNKNOWN"
+      ],
+      "platform_art_variants": [
+        "pc",
+        "xbox",
+        "fortnite",
+        "glorange",
+        "matcha",
+        "yuzu"
+      ],
+      "image_resources": [
+        "gamebuds_device_black_xbox",
+        "gamebuds_device_black_pc",
+        "gamebuds_device_fortnite",
+        "gamebuds_device_glorange",
+        "gamebuds_device_matcha",
+        "gamebuds_device_matcha_xbox",
+        "gamebuds_device_white_pc",
+        "gamebuds_device_yuzu",
+        "gamebuds_device_yuzu_xbox"
+      ],
+      "ble_advertised_service_uuids": [
+        "01103823-0E00-0000-0000-000000000000",
+        "01103823-0F00-0000-0000-000000000000",
+        "01103823-1C00-0000-0000-000000000000",
+        "01103823-1D00-0000-0000-000000000000"
+      ],
+      "ble_only_discovery": true,
+      "capabilities": {
+        "battery": true,
+        "charging_status": true,
+        "dual_buds_and_case_battery": true,
+        "firmware_version": true,
+        "serial_number": true,
+        "factory_reset": true,
+        "save_profile": true,
+        "audio_mode": true,
+        "extended_range_mode": false,
+        "volume_limiter": true,
+        "bluetooth_volume": true,
+        "volume_24ghz": true,
+        "microphone_volume": true,
+        "sidetone": true,
+        "microphone_mute": true,
+        "wear_sense_config": true,
+        "wear_sense_status": true,
+        "anc": true,
+        "noise_control": [
+          "ALL_OFF",
+          "TRANSPARENT",
+          "ANC"
+        ],
+        "anc_level": true,
+        "transparency_level": true,
+        "button_remapping": true,
+        "onboard_effects": true,
+        "eq_sync": true,
+        "parametric_eq": {
+          "protocol": "RTK_BBPRO",
+          "bands": 10,
+          "filter_count": 10,
+          "max_gain_db": 12.0,
+          "min_gain_db": -12.0,
+          "gain_step_db": 0.1,
+          "min_frequency_hz": 20,
+          "max_frequency_hz": 20000,
+          "disabled_frequency_hz": 20001,
+          "min_q": 0.2,
+          "max_q": 10.0,
+          "default_q": 1.414,
+          "notch_as_peaking": false,
+          "type_codes": {
+            "peaking": 1,
+            "lowPass": 2,
+            "highPass": 3,
+            "lowShelving": 4,
+            "highShelving": 5,
+            "notch": 6
+          },
+          "peripherals": [
+            "SPEAKER_24GHZ",
+            "SPEAKER_BT"
+          ],
+          "editor": "no interactive custom-filter editor found"
+        },
+        "mic_eq": false,
+        "chatmix": false
+      },
+      "limits": {
+        "mic_volume": {
+          "min": 1,
+          "max": 10,
+          "step": 1
+        },
+        "sidetone": {
+          "min": 0,
+          "max": 3,
+          "step": 1
+        },
+        "master_volume": {
+          "min": 0,
+          "max": 15,
+          "step": 1
+        },
+        "anc_level": {
+          "min": 1,
+          "max": 3,
+          "step": 1
+        },
+        "transparency_level": {
+          "min": 1,
+          "max": 3,
+          "step": 1
+        },
+        "inactivity_timer_minutes": [
+          0,
+          1,
+          5,
+          10,
+          15,
+          30,
+          45,
+          60,
+          75,
+          90
+        ]
+      },
+      "evidence": [
+        "models/Consts.java:Consts.GameBuds",
+        "services/bluetooth/devices/GameBudsBTService.java:235-269,338-608,2220-2400,2753-2772",
+        "models/device/gameBuds/GameBudsButtonAction.java",
+        "services/database/DatabaseServiceImpl.java:309-310"
+      ]
+    },
+    {
+      "family": "Nova3",
+      "id": "4d238d3b-f7c9-414c-b698-8bf892a6e43b",
+      "bluetooth_name": "Arctis Nova 3 Wireless",
+      "display_name": "Arctis Nova 3 Wireless",
+      "additional_classic_match_names": [
+        "Arctis Nova 3X Wireless",
+        "Arctis Nova 3 Wireless"
+      ],
+      "friendly_name_key": "device.arctisNova3PWireless.name",
+      "engine_product_id": 272114279,
+      "engine_name": "arctis_nova_3p_wireless_rx",
+      "variant_group": "Nova 3",
+      "model_ids": [
+        {
+          "PC": 1,
+          "PLAYSTATION": 2,
+          "XBOX": 3,
+          "UNKNOWN": 255
+        }
+      ],
+      "colors": [
+        "BLACK",
+        "WHITE",
+        "AQUA",
+        "LAVENDER",
+        "FORTNITE",
+        "UNKNOWN"
+      ],
+      "image_resources": [
+        "nova_3_device_black_pc",
+        "nova_3_device_white",
+        "nova_3_device_aqua",
+        "nova_3_device_lavender",
+        "nova_3_device_fortnite"
+      ],
+      "ble_advertised_service_uuids": [
+        "00103822-6700-0000-0000-000000000000",
+        "00103822-6B00-0000-0000-000000000000"
+      ],
+      "ble_only_discovery": true,
+      "capabilities": {
+        "battery": true,
+        "charging_status": true,
+        "connection_24ghz_status": true,
+        "firmware_version": true,
+        "serial_number": true,
+        "factory_reset": true,
+        "save_profile": true,
+        "audio_mode": true,
+        "extended_range_mode": true,
+        "volume_limiter": true,
+        "microphone_volume": true,
+        "sidetone": true,
+        "mic_states": true,
+        "mic_jack": true,
+        "le_audio_status": true,
+        "ble_advertising_mode": true,
+        "eq_sync": true,
+        "parametric_eq": {
+          "protocol": "RTK_BBPRO",
+          "bands": 10,
+          "filter_count": 10,
+          "max_gain_db": 12.0,
+          "min_gain_db": -12.0,
+          "gain_step_db": 0.1,
+          "min_frequency_hz": 20,
+          "max_frequency_hz": 20000,
+          "disabled_frequency_hz": 20001,
+          "min_q": 0.2,
+          "max_q": 10.0,
+          "default_q": 1.414,
+          "notch_as_peaking": false,
+          "notch_q_multiplier": 1.59,
+          "type_codes": {
+            "peaking": 1,
+            "lowPass": 2,
+            "highPass": 3,
+            "lowShelving": 4,
+            "highShelving": 5,
+            "notch": 6
+          },
+          "peripherals": [
+            "SPEAKER_24GHZ",
+            "SPEAKER_BT"
+          ],
+          "editor": "no interactive custom-filter editor found; selects/searches/imports presets"
+        },
+        "anc": false,
+        "transparency": false,
+        "chatmix": false,
+        "mute_brightness": false,
+        "wear_sense": false,
+        "button_remapping": false
+      },
+      "limits": {
+        "mic_volume": {
+          "min": 0,
+          "max": 15,
+          "step": 1
+        },
+        "sidetone": {
+          "min": 0,
+          "max": 10,
+          "step": 1
+        },
+        "inactivity_timer_minutes": [
+          0,
+          1,
+          5,
+          10,
+          15,
+          30,
+          45,
+          60,
+          75,
+          90
+        ]
+      },
+      "evidence": [
+        "models/device/nova3/Nova3Consts.java",
+        "models/device/nova3/Nova3ModelID.java",
+        "services/bluetooth/devices/Nova3BTService.java:145-209,1047-1520,1590-1604",
+        "services/database/DatabaseServiceImpl.java:321-323"
+      ]
+    },
+    {
+      "family": "Nova3",
+      "id": "da10cd09-a946-4606-aab6-bbd3fb9e77bf",
+      "bluetooth_name": "Arctis Nova 3P Wireless",
+      "display_name": "Arctis Nova 3P Wireless",
+      "additional_classic_match_names": [
+        "Arctis Nova 3X Wireless",
+        "Arctis Nova 3 Wireless"
+      ],
+      "friendly_name_key": "device.arctisNova3PWireless.name",
+      "engine_product_id": 272114279,
+      "engine_name": "arctis_nova_3p_wireless_rx",
+      "variant_group": "Nova 3",
+      "model_ids": [
+        {
+          "PC": 1,
+          "PLAYSTATION": 2,
+          "XBOX": 3,
+          "UNKNOWN": 255
+        }
+      ],
+      "colors": [
+        "BLACK",
+        "WHITE",
+        "AQUA",
+        "LAVENDER",
+        "FORTNITE",
+        "UNKNOWN"
+      ],
+      "image_resources": [
+        "nova_3_device_black_pc",
+        "nova_3_device_white",
+        "nova_3_device_aqua",
+        "nova_3_device_lavender",
+        "nova_3_device_fortnite"
+      ],
+      "ble_advertised_service_uuids": [
+        "00103822-6700-0000-0000-000000000000",
+        "00103822-6B00-0000-0000-000000000000"
+      ],
+      "ble_only_discovery": true,
+      "capabilities": {
+        "battery": true,
+        "charging_status": true,
+        "connection_24ghz_status": true,
+        "firmware_version": true,
+        "serial_number": true,
+        "factory_reset": true,
+        "save_profile": true,
+        "audio_mode": true,
+        "extended_range_mode": true,
+        "volume_limiter": true,
+        "microphone_volume": true,
+        "sidetone": true,
+        "mic_states": true,
+        "mic_jack": true,
+        "le_audio_status": true,
+        "ble_advertising_mode": true,
+        "eq_sync": true,
+        "parametric_eq": {
+          "protocol": "RTK_BBPRO",
+          "bands": 10,
+          "filter_count": 10,
+          "max_gain_db": 12.0,
+          "min_gain_db": -12.0,
+          "gain_step_db": 0.1,
+          "min_frequency_hz": 20,
+          "max_frequency_hz": 20000,
+          "disabled_frequency_hz": 20001,
+          "min_q": 0.2,
+          "max_q": 10.0,
+          "default_q": 1.414,
+          "notch_as_peaking": false,
+          "notch_q_multiplier": 1.59,
+          "type_codes": {
+            "peaking": 1,
+            "lowPass": 2,
+            "highPass": 3,
+            "lowShelving": 4,
+            "highShelving": 5,
+            "notch": 6
+          },
+          "peripherals": [
+            "SPEAKER_24GHZ",
+            "SPEAKER_BT"
+          ],
+          "editor": "no interactive custom-filter editor found; selects/searches/imports presets"
+        },
+        "anc": false,
+        "transparency": false,
+        "chatmix": false,
+        "mute_brightness": false,
+        "wear_sense": false,
+        "button_remapping": false
+      },
+      "limits": {
+        "mic_volume": {
+          "min": 0,
+          "max": 15,
+          "step": 1
+        },
+        "sidetone": {
+          "min": 0,
+          "max": 10,
+          "step": 1
+        },
+        "inactivity_timer_minutes": [
+          0,
+          1,
+          5,
+          10,
+          15,
+          30,
+          45,
+          60,
+          75,
+          90
+        ]
+      },
+      "evidence": [
+        "models/device/nova3/Nova3Consts.java",
+        "models/device/nova3/Nova3ModelID.java",
+        "services/bluetooth/devices/Nova3BTService.java:145-209,1047-1520,1590-1604",
+        "services/database/DatabaseServiceImpl.java:321-323"
+      ]
+    },
+    {
+      "family": "Nova3",
+      "id": "3eb7e7d3-1060-4d5d-b51d-b23bf678e6c2",
+      "bluetooth_name": "Arctis Nova 3X Wireless",
+      "display_name": "Arctis Nova 3X Wireless",
+      "additional_classic_match_names": [
+        "Arctis Nova 3X Wireless",
+        "Arctis Nova 3 Wireless"
+      ],
+      "friendly_name_key": "device.arctisNova3XWireless.name",
+      "engine_product_id": 272114283,
+      "engine_name": "arctis_nova_3x_wireless_rx",
+      "variant_group": "Nova 3",
+      "model_ids": [
+        {
+          "PC": 1,
+          "PLAYSTATION": 2,
+          "XBOX": 3,
+          "UNKNOWN": 255
+        }
+      ],
+      "colors": [
+        "BLACK",
+        "WHITE",
+        "AQUA",
+        "LAVENDER",
+        "FORTNITE",
+        "UNKNOWN"
+      ],
+      "image_resources": [
+        "nova_3_device_black_pc",
+        "nova_3_device_white",
+        "nova_3_device_aqua",
+        "nova_3_device_lavender",
+        "nova_3_device_fortnite"
+      ],
+      "ble_advertised_service_uuids": [
+        "00103822-6700-0000-0000-000000000000",
+        "00103822-6B00-0000-0000-000000000000"
+      ],
+      "ble_only_discovery": true,
+      "capabilities": {
+        "battery": true,
+        "charging_status": true,
+        "connection_24ghz_status": true,
+        "firmware_version": true,
+        "serial_number": true,
+        "factory_reset": true,
+        "save_profile": true,
+        "audio_mode": true,
+        "extended_range_mode": true,
+        "volume_limiter": true,
+        "microphone_volume": true,
+        "sidetone": true,
+        "mic_states": true,
+        "mic_jack": true,
+        "le_audio_status": true,
+        "ble_advertising_mode": true,
+        "eq_sync": true,
+        "parametric_eq": {
+          "protocol": "RTK_BBPRO",
+          "bands": 10,
+          "filter_count": 10,
+          "max_gain_db": 12.0,
+          "min_gain_db": -12.0,
+          "gain_step_db": 0.1,
+          "min_frequency_hz": 20,
+          "max_frequency_hz": 20000,
+          "disabled_frequency_hz": 20001,
+          "min_q": 0.2,
+          "max_q": 10.0,
+          "default_q": 1.414,
+          "notch_as_peaking": false,
+          "notch_q_multiplier": 1.59,
+          "type_codes": {
+            "peaking": 1,
+            "lowPass": 2,
+            "highPass": 3,
+            "lowShelving": 4,
+            "highShelving": 5,
+            "notch": 6
+          },
+          "peripherals": [
+            "SPEAKER_24GHZ",
+            "SPEAKER_BT"
+          ],
+          "editor": "no interactive custom-filter editor found; selects/searches/imports presets"
+        },
+        "anc": false,
+        "transparency": false,
+        "chatmix": false,
+        "mute_brightness": false,
+        "wear_sense": false,
+        "button_remapping": false
+      },
+      "limits": {
+        "mic_volume": {
+          "min": 0,
+          "max": 15,
+          "step": 1
+        },
+        "sidetone": {
+          "min": 0,
+          "max": 10,
+          "step": 1
+        },
+        "inactivity_timer_minutes": [
+          0,
+          1,
+          5,
+          10,
+          15,
+          30,
+          45,
+          60,
+          75,
+          90
+        ]
+      },
+      "evidence": [
+        "models/device/nova3/Nova3Consts.java",
+        "models/device/nova3/Nova3ModelID.java",
+        "services/bluetooth/devices/Nova3BTService.java:145-209,1047-1520,1590-1604",
+        "services/database/DatabaseServiceImpl.java:321-323"
+      ]
+    },
+    {
+      "family": "Nova7",
+      "id": "7406B7EE-E765-480B-8BB7-06C05E1963F8",
+      "bluetooth_name": "Arctis Nova 7",
+      "display_name": "Arctis Nova 7",
+      "friendly_name_key": "device.arctisNova7.name",
+      "engine_product_id": 272114176,
+      "engine_name": "arctis_nova_7_rx",
+      "variant_group": "Nova 7",
+      "model_id_enum": "NOVA_7",
+      "model_id_byte": 0,
+      "colors": [
+        "BLACK",
+        "WHITE",
+        "MAGENTA",
+        "UNDEFINED"
+      ],
+      "image_resources": [
+        "ova_7_device_black",
+        "ova_7_device_white",
+        "ova_7_device_magenta"
+      ],
+      "ble_advertised_service_uuids": [
+        "00103822-9C00-0000-0000-000000000000",
+        "00103822-8800-0000-0000-000000000000",
+        "00103822-7C00-0000-0000-000000000000",
+        "00103822-AA00-0000-0000-000000000000",
+        "00103822-A800-0000-0000-000000000000",
+        "00103822-A000-0000-0000-000000000000",
+        "00103822-A400-0000-0000-000000000000",
+        "00103822-AC00-0000-0000-000000000000",
+        "00103822-A600-0000-0000-000000000000"
+      ],
+      "ble_only_discovery": true,
+      "capabilities": {
+        "battery": true,
+        "charging_status": true,
+        "connection_24ghz_status": true,
+        "firmware_version": true,
+        "serial_number": true,
+        "factory_reset": true,
+        "save_profile": true,
+        "audio_mode": true,
+        "extended_range_mode": false,
+        "volume_limiter": true,
+        "microphone_volume": true,
+        "sidetone": true,
+        "microphone_mute": true,
+        "mute_brightness": true,
+        "bluetooth_power_on_default": true,
+        "bluetooth_call_behavior": true,
+        "inactivity_timer": true,
+        "mic_2_4_connection_status": true,
+        "eq_preset_names": true,
+        "eq_sync": true,
+        "parametric_eq": {
+          "protocol": "GAIA_V1V2",
+          "bands": 10,
+          "filter_count": 10,
+          "max_gain_db": 12.0,
+          "min_gain_db": -12.0,
+          "gain_step_db": 0.1,
+          "min_frequency_hz": 20,
+          "max_frequency_hz": 20001,
+          "min_q": 0.2,
+          "max_q": 10.0,
+          "type_codes": {
+            "disabled": 0,
+            "peaking": 1,
+            "lowPass": 2,
+            "highPass": 3,
+            "lowShelving": 4,
+            "highShelving": 5,
+            "notch": 6
+          },
+          "wire": "per-filter 8 bytes: int16 LE frequency (low 16 bits of clamped float), type u8, signed gain*10 u8, int16 LE q*1000; 3 filters per 20-byte command chunk",
+          "peripherals": [
+            "SPEAKER_24GHZ",
+            "SPEAKER_BT",
+            "MIC"
+          ],
+          "editor": "no interactive custom-filter editor found"
+        },
+        "anc": false,
+        "transparency": false,
+        "chatmix": true,
+        "wear_sense": false,
+        "button_remapping": false
+      },
+      "limits": {
+        "mic_volume": {
+          "min": 0,
+          "max": 7,
+          "step": 1
+        },
+        "sidetone": {
+          "min": 0,
+          "max": 3,
+          "step": 1
+        },
+        "mute_brightness": {
+          "min": 0,
+          "max": 3,
+          "step": 1
+        },
+        "inactivity_timer_values": "menu generated by Nova7ActivityViewModel; discrete int payload (see SetInactivityTimer command 2467)",
+        "bluetooth_call_behaviors": {
+          "doNothing": 0,
+          "attenuateOtherAudio": 1,
+          "muteOtherAudio": 2
+        },
+        "bluetooth_power_default": {
+          "off": 0,
+          "on": 1
+        },
+        "charging_status": {
+          "unknown": 0,
+          "charging": 1,
+          "notCharging": 2,
+          "discharging": 3
+        }
+      },
+      "evidence": [
+        "models/Consts.java:Consts.Nova7",
+        "models/device/nova7/Nova7ModelID.java",
+        "viewmodels/Nova7ActivityViewModel.java:688-690",
+        "services/bluetooth/devices/Nova7BTService.java",
+        "services/bluetooth/devices/Nova7BTService.smali:11300-12595 (baksmali recovery of JADX-skipped EQ methods)",
+        "services/database/DatabaseServiceImpl.java:311-319"
+      ]
+    },
+    {
+      "family": "Nova7",
+      "id": "D28422EE-091D-4F54-A82C-88295C16E362",
+      "bluetooth_name": "Arctis Nova 7P",
+      "display_name": "Arctis Nova 7P",
+      "friendly_name_key": "device.arctisNova7P.name",
+      "engine_product_id": 272114184,
+      "engine_name": "arctis_nova_7p_rx",
+      "variant_group": "Nova 7",
+      "model_id_enum": "NOVA_7P",
+      "model_id_byte": 2,
+      "colors": [
+        "BLACK",
+        "WHITE",
+        "MAGENTA",
+        "UNDEFINED"
+      ],
+      "image_resources": [
+        "ova_7_device_black"
+      ],
+      "ble_advertised_service_uuids": [
+        "00103822-9C00-0000-0000-000000000000",
+        "00103822-8800-0000-0000-000000000000",
+        "00103822-7C00-0000-0000-000000000000",
+        "00103822-AA00-0000-0000-000000000000",
+        "00103822-A800-0000-0000-000000000000",
+        "00103822-A000-0000-0000-000000000000",
+        "00103822-A400-0000-0000-000000000000",
+        "00103822-AC00-0000-0000-000000000000",
+        "00103822-A600-0000-0000-000000000000"
+      ],
+      "ble_only_discovery": true,
+      "capabilities": {
+        "battery": true,
+        "charging_status": true,
+        "connection_24ghz_status": true,
+        "firmware_version": true,
+        "serial_number": true,
+        "factory_reset": true,
+        "save_profile": true,
+        "audio_mode": true,
+        "extended_range_mode": false,
+        "volume_limiter": true,
+        "microphone_volume": true,
+        "sidetone": true,
+        "microphone_mute": true,
+        "mute_brightness": true,
+        "bluetooth_power_on_default": true,
+        "bluetooth_call_behavior": true,
+        "inactivity_timer": true,
+        "mic_2_4_connection_status": true,
+        "eq_preset_names": true,
+        "eq_sync": true,
+        "parametric_eq": {
+          "protocol": "GAIA_V1V2",
+          "bands": 10,
+          "filter_count": 10,
+          "max_gain_db": 12.0,
+          "min_gain_db": -12.0,
+          "gain_step_db": 0.1,
+          "min_frequency_hz": 20,
+          "max_frequency_hz": 20001,
+          "min_q": 0.2,
+          "max_q": 10.0,
+          "type_codes": {
+            "disabled": 0,
+            "peaking": 1,
+            "lowPass": 2,
+            "highPass": 3,
+            "lowShelving": 4,
+            "highShelving": 5,
+            "notch": 6
+          },
+          "wire": "per-filter 8 bytes: int16 LE frequency (low 16 bits of clamped float), type u8, signed gain*10 u8, int16 LE q*1000; 3 filters per 20-byte command chunk",
+          "peripherals": [
+            "SPEAKER_24GHZ",
+            "SPEAKER_BT",
+            "MIC"
+          ],
+          "editor": "no interactive custom-filter editor found"
+        },
+        "anc": false,
+        "transparency": false,
+        "chatmix": true,
+        "wear_sense": false,
+        "button_remapping": false
+      },
+      "limits": {
+        "mic_volume": {
+          "min": 0,
+          "max": 7,
+          "step": 1
+        },
+        "sidetone": {
+          "min": 0,
+          "max": 3,
+          "step": 1
+        },
+        "mute_brightness": {
+          "min": 0,
+          "max": 3,
+          "step": 1
+        },
+        "inactivity_timer_values": "menu generated by Nova7ActivityViewModel; discrete int payload (see SetInactivityTimer command 2467)",
+        "bluetooth_call_behaviors": {
+          "doNothing": 0,
+          "attenuateOtherAudio": 1,
+          "muteOtherAudio": 2
+        },
+        "bluetooth_power_default": {
+          "off": 0,
+          "on": 1
+        },
+        "charging_status": {
+          "unknown": 0,
+          "charging": 1,
+          "notCharging": 2,
+          "discharging": 3
+        }
+      },
+      "evidence": [
+        "models/Consts.java:Consts.Nova7",
+        "models/device/nova7/Nova7ModelID.java",
+        "viewmodels/Nova7ActivityViewModel.java:688-690",
+        "services/bluetooth/devices/Nova7BTService.java",
+        "services/bluetooth/devices/Nova7BTService.smali:11300-12595 (baksmali recovery of JADX-skipped EQ methods)",
+        "services/database/DatabaseServiceImpl.java:311-319"
+      ]
+    },
+    {
+      "family": "Nova7",
+      "id": "A8EFCE43-62D2-4D53-9D4A-F1F25D9167F1",
+      "bluetooth_name": "Arctis Nova 7X",
+      "display_name": "Arctis Nova 7X",
+      "friendly_name_key": "device.arctisNova7X.name",
+      "engine_product_id": 272114180,
+      "engine_name": "arctis_nova_7x_rx",
+      "variant_group": "Nova 7",
+      "model_id_enum": "NOVA_7X",
+      "model_id_byte": 1,
+      "colors": [
+        "BLACK",
+        "WHITE",
+        "MAGENTA",
+        "UNDEFINED"
+      ],
+      "image_resources": [
+        "ova_7_device_black"
+      ],
+      "ble_advertised_service_uuids": [
+        "00103822-9C00-0000-0000-000000000000",
+        "00103822-8800-0000-0000-000000000000",
+        "00103822-7C00-0000-0000-000000000000",
+        "00103822-AA00-0000-0000-000000000000",
+        "00103822-A800-0000-0000-000000000000",
+        "00103822-A000-0000-0000-000000000000",
+        "00103822-A400-0000-0000-000000000000",
+        "00103822-AC00-0000-0000-000000000000",
+        "00103822-A600-0000-0000-000000000000"
+      ],
+      "ble_only_discovery": true,
+      "capabilities": {
+        "battery": true,
+        "charging_status": true,
+        "connection_24ghz_status": true,
+        "firmware_version": true,
+        "serial_number": true,
+        "factory_reset": true,
+        "save_profile": true,
+        "audio_mode": true,
+        "extended_range_mode": false,
+        "volume_limiter": true,
+        "microphone_volume": true,
+        "sidetone": true,
+        "microphone_mute": true,
+        "mute_brightness": true,
+        "bluetooth_power_on_default": true,
+        "bluetooth_call_behavior": true,
+        "inactivity_timer": true,
+        "mic_2_4_connection_status": true,
+        "eq_preset_names": true,
+        "eq_sync": true,
+        "parametric_eq": {
+          "protocol": "GAIA_V1V2",
+          "bands": 10,
+          "filter_count": 10,
+          "max_gain_db": 12.0,
+          "min_gain_db": -12.0,
+          "gain_step_db": 0.1,
+          "min_frequency_hz": 20,
+          "max_frequency_hz": 20001,
+          "min_q": 0.2,
+          "max_q": 10.0,
+          "type_codes": {
+            "disabled": 0,
+            "peaking": 1,
+            "lowPass": 2,
+            "highPass": 3,
+            "lowShelving": 4,
+            "highShelving": 5,
+            "notch": 6
+          },
+          "wire": "per-filter 8 bytes: int16 LE frequency (low 16 bits of clamped float), type u8, signed gain*10 u8, int16 LE q*1000; 3 filters per 20-byte command chunk",
+          "peripherals": [
+            "SPEAKER_24GHZ",
+            "SPEAKER_BT",
+            "MIC"
+          ],
+          "editor": "no interactive custom-filter editor found"
+        },
+        "anc": false,
+        "transparency": false,
+        "chatmix": true,
+        "wear_sense": false,
+        "button_remapping": false
+      },
+      "limits": {
+        "mic_volume": {
+          "min": 0,
+          "max": 7,
+          "step": 1
+        },
+        "sidetone": {
+          "min": 0,
+          "max": 3,
+          "step": 1
+        },
+        "mute_brightness": {
+          "min": 0,
+          "max": 3,
+          "step": 1
+        },
+        "inactivity_timer_values": "menu generated by Nova7ActivityViewModel; discrete int payload (see SetInactivityTimer command 2467)",
+        "bluetooth_call_behaviors": {
+          "doNothing": 0,
+          "attenuateOtherAudio": 1,
+          "muteOtherAudio": 2
+        },
+        "bluetooth_power_default": {
+          "off": 0,
+          "on": 1
+        },
+        "charging_status": {
+          "unknown": 0,
+          "charging": 1,
+          "notCharging": 2,
+          "discharging": 3
+        }
+      },
+      "evidence": [
+        "models/Consts.java:Consts.Nova7",
+        "models/device/nova7/Nova7ModelID.java",
+        "viewmodels/Nova7ActivityViewModel.java:688-690",
+        "services/bluetooth/devices/Nova7BTService.java",
+        "services/bluetooth/devices/Nova7BTService.smali:11300-12595 (baksmali recovery of JADX-skipped EQ methods)",
+        "services/database/DatabaseServiceImpl.java:311-319"
+      ]
+    },
+    {
+      "family": "Nova7",
+      "id": "782DE204-C7F9-4DB2-BDF4-D0B329D06798",
+      "bluetooth_name": "Arctis Nova 7 Diablo 4 Edition",
+      "display_name": "Arctis Nova 7 Diablo IV Edition",
+      "friendly_name_key": "device.arctisNova7Diablo4.name",
+      "engine_product_id": 272114232,
+      "engine_name": "arctis_nova_7_diablo_iv_rx",
+      "variant_group": "Nova 7",
+      "model_id_enum": "NOVA_7_DIABLO_IV",
+      "model_id_byte": 3,
+      "colors": [
+        "BLACK",
+        "WHITE",
+        "MAGENTA",
+        "UNDEFINED"
+      ],
+      "image_resources": [
+        "ova_7_device_black"
+      ],
+      "ble_advertised_service_uuids": [
+        "00103822-9C00-0000-0000-000000000000",
+        "00103822-8800-0000-0000-000000000000",
+        "00103822-7C00-0000-0000-000000000000",
+        "00103822-AA00-0000-0000-000000000000",
+        "00103822-A800-0000-0000-000000000000",
+        "00103822-A000-0000-0000-000000000000",
+        "00103822-A400-0000-0000-000000000000",
+        "00103822-AC00-0000-0000-000000000000",
+        "00103822-A600-0000-0000-000000000000"
+      ],
+      "ble_only_discovery": true,
+      "capabilities": {
+        "battery": true,
+        "charging_status": true,
+        "connection_24ghz_status": true,
+        "firmware_version": true,
+        "serial_number": true,
+        "factory_reset": true,
+        "save_profile": true,
+        "audio_mode": true,
+        "extended_range_mode": false,
+        "volume_limiter": true,
+        "microphone_volume": true,
+        "sidetone": true,
+        "microphone_mute": true,
+        "mute_brightness": true,
+        "bluetooth_power_on_default": true,
+        "bluetooth_call_behavior": true,
+        "inactivity_timer": true,
+        "mic_2_4_connection_status": true,
+        "eq_preset_names": true,
+        "eq_sync": true,
+        "parametric_eq": {
+          "protocol": "GAIA_V1V2",
+          "bands": 10,
+          "filter_count": 10,
+          "max_gain_db": 12.0,
+          "min_gain_db": -12.0,
+          "gain_step_db": 0.1,
+          "min_frequency_hz": 20,
+          "max_frequency_hz": 20001,
+          "min_q": 0.2,
+          "max_q": 10.0,
+          "type_codes": {
+            "disabled": 0,
+            "peaking": 1,
+            "lowPass": 2,
+            "highPass": 3,
+            "lowShelving": 4,
+            "highShelving": 5,
+            "notch": 6
+          },
+          "wire": "per-filter 8 bytes: int16 LE frequency (low 16 bits of clamped float), type u8, signed gain*10 u8, int16 LE q*1000; 3 filters per 20-byte command chunk",
+          "peripherals": [
+            "SPEAKER_24GHZ",
+            "SPEAKER_BT",
+            "MIC"
+          ],
+          "editor": "no interactive custom-filter editor found"
+        },
+        "anc": false,
+        "transparency": false,
+        "chatmix": true,
+        "wear_sense": false,
+        "button_remapping": false
+      },
+      "limits": {
+        "mic_volume": {
+          "min": 0,
+          "max": 7,
+          "step": 1
+        },
+        "sidetone": {
+          "min": 0,
+          "max": 3,
+          "step": 1
+        },
+        "mute_brightness": {
+          "min": 0,
+          "max": 3,
+          "step": 1
+        },
+        "inactivity_timer_values": "menu generated by Nova7ActivityViewModel; discrete int payload (see SetInactivityTimer command 2467)",
+        "bluetooth_call_behaviors": {
+          "doNothing": 0,
+          "attenuateOtherAudio": 1,
+          "muteOtherAudio": 2
+        },
+        "bluetooth_power_default": {
+          "off": 0,
+          "on": 1
+        },
+        "charging_status": {
+          "unknown": 0,
+          "charging": 1,
+          "notCharging": 2,
+          "discharging": 3
+        }
+      },
+      "evidence": [
+        "models/Consts.java:Consts.Nova7",
+        "models/device/nova7/Nova7ModelID.java",
+        "viewmodels/Nova7ActivityViewModel.java:688-690",
+        "services/bluetooth/devices/Nova7BTService.java",
+        "services/bluetooth/devices/Nova7BTService.smali:11300-12595 (baksmali recovery of JADX-skipped EQ methods)",
+        "services/database/DatabaseServiceImpl.java:311-319"
+      ]
+    },
+    {
+      "family": "Nova7",
+      "id": "58D717B8-AE72-4246-94C9-8190342BDE46",
+      "bluetooth_name": "Arctis Nova 7X White",
+      "display_name": "Arctis Nova 7X White",
+      "friendly_name_key": "device.arctisNova7XWhite.name",
+      "engine_product_id": 272114262,
+      "engine_name": "arctis_nova_7x_white_rx",
+      "variant_group": "Nova 7",
+      "model_id_enum": "NOVA_7X",
+      "model_id_byte": 1,
+      "colors": [
+        "BLACK",
+        "WHITE",
+        "MAGENTA",
+        "UNDEFINED"
+      ],
+      "image_resources": [
+        "ova_7_device_white"
+      ],
+      "ble_advertised_service_uuids": [
+        "00103822-9C00-0000-0000-000000000000",
+        "00103822-8800-0000-0000-000000000000",
+        "00103822-7C00-0000-0000-000000000000",
+        "00103822-AA00-0000-0000-000000000000",
+        "00103822-A800-0000-0000-000000000000",
+        "00103822-A000-0000-0000-000000000000",
+        "00103822-A400-0000-0000-000000000000",
+        "00103822-AC00-0000-0000-000000000000",
+        "00103822-A600-0000-0000-000000000000"
+      ],
+      "ble_only_discovery": true,
+      "capabilities": {
+        "battery": true,
+        "charging_status": true,
+        "connection_24ghz_status": true,
+        "firmware_version": true,
+        "serial_number": true,
+        "factory_reset": true,
+        "save_profile": true,
+        "audio_mode": true,
+        "extended_range_mode": false,
+        "volume_limiter": true,
+        "microphone_volume": true,
+        "sidetone": true,
+        "microphone_mute": true,
+        "mute_brightness": true,
+        "bluetooth_power_on_default": true,
+        "bluetooth_call_behavior": true,
+        "inactivity_timer": true,
+        "mic_2_4_connection_status": true,
+        "eq_preset_names": true,
+        "eq_sync": true,
+        "parametric_eq": {
+          "protocol": "GAIA_V1V2",
+          "bands": 10,
+          "filter_count": 10,
+          "max_gain_db": 12.0,
+          "min_gain_db": -12.0,
+          "gain_step_db": 0.1,
+          "min_frequency_hz": 20,
+          "max_frequency_hz": 20001,
+          "min_q": 0.2,
+          "max_q": 10.0,
+          "type_codes": {
+            "disabled": 0,
+            "peaking": 1,
+            "lowPass": 2,
+            "highPass": 3,
+            "lowShelving": 4,
+            "highShelving": 5,
+            "notch": 6
+          },
+          "wire": "per-filter 8 bytes: int16 LE frequency (low 16 bits of clamped float), type u8, signed gain*10 u8, int16 LE q*1000; 3 filters per 20-byte command chunk",
+          "peripherals": [
+            "SPEAKER_24GHZ",
+            "SPEAKER_BT",
+            "MIC"
+          ],
+          "editor": "no interactive custom-filter editor found"
+        },
+        "anc": false,
+        "transparency": false,
+        "chatmix": true,
+        "wear_sense": false,
+        "button_remapping": false
+      },
+      "limits": {
+        "mic_volume": {
+          "min": 0,
+          "max": 7,
+          "step": 1
+        },
+        "sidetone": {
+          "min": 0,
+          "max": 3,
+          "step": 1
+        },
+        "mute_brightness": {
+          "min": 0,
+          "max": 3,
+          "step": 1
+        },
+        "inactivity_timer_values": "menu generated by Nova7ActivityViewModel; discrete int payload (see SetInactivityTimer command 2467)",
+        "bluetooth_call_behaviors": {
+          "doNothing": 0,
+          "attenuateOtherAudio": 1,
+          "muteOtherAudio": 2
+        },
+        "bluetooth_power_default": {
+          "off": 0,
+          "on": 1
+        },
+        "charging_status": {
+          "unknown": 0,
+          "charging": 1,
+          "notCharging": 2,
+          "discharging": 3
+        }
+      },
+      "evidence": [
+        "models/Consts.java:Consts.Nova7",
+        "models/device/nova7/Nova7ModelID.java",
+        "viewmodels/Nova7ActivityViewModel.java:688-690",
+        "services/bluetooth/devices/Nova7BTService.java",
+        "services/bluetooth/devices/Nova7BTService.smali:11300-12595 (baksmali recovery of JADX-skipped EQ methods)",
+        "services/database/DatabaseServiceImpl.java:311-319"
+      ]
+    },
+    {
+      "family": "Nova7",
+      "id": "50090620-9C9D-4875-A503-C270938454F5",
+      "bluetooth_name": "Arctis Nova 7 WOW Edition",
+      "display_name": "Arctis Nova 7 WOW Edition",
+      "friendly_name_key": "device.arctisNova7WoW.name",
+      "engine_product_id": 272114296,
+      "engine_name": "arctis_nova_7_wow_rx",
+      "variant_group": "Nova 7",
+      "model_id_enum": "NOVA_7_WOW",
+      "model_id_byte": 4,
+      "colors": [
+        "BLACK",
+        "WHITE",
+        "MAGENTA",
+        "UNDEFINED"
+      ],
+      "image_resources": [
+        "ova_7_device_black"
+      ],
+      "ble_advertised_service_uuids": [
+        "00103822-9C00-0000-0000-000000000000",
+        "00103822-8800-0000-0000-000000000000",
+        "00103822-7C00-0000-0000-000000000000",
+        "00103822-AA00-0000-0000-000000000000",
+        "00103822-A800-0000-0000-000000000000",
+        "00103822-A000-0000-0000-000000000000",
+        "00103822-A400-0000-0000-000000000000",
+        "00103822-AC00-0000-0000-000000000000",
+        "00103822-A600-0000-0000-000000000000"
+      ],
+      "ble_only_discovery": true,
+      "capabilities": {
+        "battery": true,
+        "charging_status": true,
+        "connection_24ghz_status": true,
+        "firmware_version": true,
+        "serial_number": true,
+        "factory_reset": true,
+        "save_profile": true,
+        "audio_mode": true,
+        "extended_range_mode": false,
+        "volume_limiter": true,
+        "microphone_volume": true,
+        "sidetone": true,
+        "microphone_mute": true,
+        "mute_brightness": true,
+        "bluetooth_power_on_default": true,
+        "bluetooth_call_behavior": true,
+        "inactivity_timer": true,
+        "mic_2_4_connection_status": true,
+        "eq_preset_names": true,
+        "eq_sync": true,
+        "parametric_eq": {
+          "protocol": "GAIA_V1V2",
+          "bands": 10,
+          "filter_count": 10,
+          "max_gain_db": 12.0,
+          "min_gain_db": -12.0,
+          "gain_step_db": 0.1,
+          "min_frequency_hz": 20,
+          "max_frequency_hz": 20001,
+          "min_q": 0.2,
+          "max_q": 10.0,
+          "type_codes": {
+            "disabled": 0,
+            "peaking": 1,
+            "lowPass": 2,
+            "highPass": 3,
+            "lowShelving": 4,
+            "highShelving": 5,
+            "notch": 6
+          },
+          "wire": "per-filter 8 bytes: int16 LE frequency (low 16 bits of clamped float), type u8, signed gain*10 u8, int16 LE q*1000; 3 filters per 20-byte command chunk",
+          "peripherals": [
+            "SPEAKER_24GHZ",
+            "SPEAKER_BT",
+            "MIC"
+          ],
+          "editor": "no interactive custom-filter editor found"
+        },
+        "anc": false,
+        "transparency": false,
+        "chatmix": true,
+        "wear_sense": false,
+        "button_remapping": false
+      },
+      "limits": {
+        "mic_volume": {
+          "min": 0,
+          "max": 7,
+          "step": 1
+        },
+        "sidetone": {
+          "min": 0,
+          "max": 3,
+          "step": 1
+        },
+        "mute_brightness": {
+          "min": 0,
+          "max": 3,
+          "step": 1
+        },
+        "inactivity_timer_values": "menu generated by Nova7ActivityViewModel; discrete int payload (see SetInactivityTimer command 2467)",
+        "bluetooth_call_behaviors": {
+          "doNothing": 0,
+          "attenuateOtherAudio": 1,
+          "muteOtherAudio": 2
+        },
+        "bluetooth_power_default": {
+          "off": 0,
+          "on": 1
+        },
+        "charging_status": {
+          "unknown": 0,
+          "charging": 1,
+          "notCharging": 2,
+          "discharging": 3
+        }
+      },
+      "evidence": [
+        "models/Consts.java:Consts.Nova7",
+        "models/device/nova7/Nova7ModelID.java",
+        "viewmodels/Nova7ActivityViewModel.java:688-690",
+        "services/bluetooth/devices/Nova7BTService.java",
+        "services/bluetooth/devices/Nova7BTService.smali:11300-12595 (baksmali recovery of JADX-skipped EQ methods)",
+        "services/database/DatabaseServiceImpl.java:311-319"
+      ]
+    },
+    {
+      "family": "Nova7",
+      "id": "71A7FAC4-CDED-4E49-8B9B-AC01C5EC0B99",
+      "bluetooth_name": "Arctis Nova 7 Gen 2",
+      "display_name": "Arctis Nova 7 Gen 2",
+      "friendly_name_key": "device.arctisNova7Gen2.name",
+      "engine_product_id": 272114300,
+      "engine_name": "brisket_rx",
+      "variant_group": "Nova 7",
+      "model_id_enum": "NOVA_7_GEN_2",
+      "model_id_byte": 5,
+      "colors": [
+        "BLACK",
+        "WHITE",
+        "MAGENTA",
+        "UNDEFINED"
+      ],
+      "image_resources": [
+        "ova_7_device_black"
+      ],
+      "ble_advertised_service_uuids": [
+        "00103822-9C00-0000-0000-000000000000",
+        "00103822-8800-0000-0000-000000000000",
+        "00103822-7C00-0000-0000-000000000000",
+        "00103822-AA00-0000-0000-000000000000",
+        "00103822-A800-0000-0000-000000000000",
+        "00103822-A000-0000-0000-000000000000",
+        "00103822-A400-0000-0000-000000000000",
+        "00103822-AC00-0000-0000-000000000000",
+        "00103822-A600-0000-0000-000000000000"
+      ],
+      "ble_only_discovery": true,
+      "capabilities": {
+        "battery": true,
+        "charging_status": true,
+        "connection_24ghz_status": true,
+        "firmware_version": true,
+        "serial_number": true,
+        "factory_reset": true,
+        "save_profile": true,
+        "audio_mode": true,
+        "extended_range_mode": false,
+        "volume_limiter": true,
+        "microphone_volume": true,
+        "sidetone": true,
+        "microphone_mute": true,
+        "mute_brightness": true,
+        "bluetooth_power_on_default": true,
+        "bluetooth_call_behavior": true,
+        "inactivity_timer": true,
+        "mic_2_4_connection_status": true,
+        "eq_preset_names": true,
+        "eq_sync": true,
+        "parametric_eq": {
+          "protocol": "GAIA_V1V2",
+          "bands": 10,
+          "filter_count": 10,
+          "max_gain_db": 12.0,
+          "min_gain_db": -12.0,
+          "gain_step_db": 0.1,
+          "min_frequency_hz": 20,
+          "max_frequency_hz": 20001,
+          "min_q": 0.2,
+          "max_q": 10.0,
+          "type_codes": {
+            "disabled": 0,
+            "peaking": 1,
+            "lowPass": 2,
+            "highPass": 3,
+            "lowShelving": 4,
+            "highShelving": 5,
+            "notch": 6
+          },
+          "wire": "per-filter 8 bytes: int16 LE frequency (low 16 bits of clamped float), type u8, signed gain*10 u8, int16 LE q*1000; 3 filters per 20-byte command chunk",
+          "peripherals": [
+            "SPEAKER_24GHZ",
+            "SPEAKER_BT",
+            "MIC"
+          ],
+          "editor": "no interactive custom-filter editor found"
+        },
+        "anc": false,
+        "transparency": false,
+        "chatmix": true,
+        "wear_sense": false,
+        "button_remapping": false
+      },
+      "limits": {
+        "mic_volume": {
+          "min": 0,
+          "max": 7,
+          "step": 1
+        },
+        "sidetone": {
+          "min": 0,
+          "max": 3,
+          "step": 1
+        },
+        "mute_brightness": {
+          "min": 0,
+          "max": 3,
+          "step": 1
+        },
+        "inactivity_timer_values": "menu generated by Nova7ActivityViewModel; discrete int payload (see SetInactivityTimer command 2467)",
+        "bluetooth_call_behaviors": {
+          "doNothing": 0,
+          "attenuateOtherAudio": 1,
+          "muteOtherAudio": 2
+        },
+        "bluetooth_power_default": {
+          "off": 0,
+          "on": 1
+        },
+        "charging_status": {
+          "unknown": 0,
+          "charging": 1,
+          "notCharging": 2,
+          "discharging": 3
+        }
+      },
+      "evidence": [
+        "models/Consts.java:Consts.Nova7",
+        "models/device/nova7/Nova7ModelID.java",
+        "viewmodels/Nova7ActivityViewModel.java:688-690",
+        "services/bluetooth/devices/Nova7BTService.java",
+        "services/bluetooth/devices/Nova7BTService.smali:11300-12595 (baksmali recovery of JADX-skipped EQ methods)",
+        "services/database/DatabaseServiceImpl.java:311-319"
+      ]
+    },
+    {
+      "family": "Nova7",
+      "id": "AB4176D1-618A-4CDE-BC63-C911B6755708",
+      "bluetooth_name": "Arctis Nova 7P Gen 2",
+      "display_name": "Arctis Nova 7P Gen 2",
+      "friendly_name_key": "device.arctisNova7PGen2.name",
+      "engine_product_id": 272114312,
+      "engine_name": "brisket_ps_rx",
+      "variant_group": "Nova 7",
+      "model_id_enum": "NOVA_7P_GEN_2",
+      "model_id_byte": 7,
+      "colors": [
+        "BLACK",
+        "WHITE",
+        "MAGENTA",
+        "UNDEFINED"
+      ],
+      "image_resources": [
+        "ova_7_device_black"
+      ],
+      "ble_advertised_service_uuids": [
+        "00103822-9C00-0000-0000-000000000000",
+        "00103822-8800-0000-0000-000000000000",
+        "00103822-7C00-0000-0000-000000000000",
+        "00103822-AA00-0000-0000-000000000000",
+        "00103822-A800-0000-0000-000000000000",
+        "00103822-A000-0000-0000-000000000000",
+        "00103822-A400-0000-0000-000000000000",
+        "00103822-AC00-0000-0000-000000000000",
+        "00103822-A600-0000-0000-000000000000"
+      ],
+      "ble_only_discovery": true,
+      "capabilities": {
+        "battery": true,
+        "charging_status": true,
+        "connection_24ghz_status": true,
+        "firmware_version": true,
+        "serial_number": true,
+        "factory_reset": true,
+        "save_profile": true,
+        "audio_mode": true,
+        "extended_range_mode": false,
+        "volume_limiter": true,
+        "microphone_volume": true,
+        "sidetone": true,
+        "microphone_mute": true,
+        "mute_brightness": true,
+        "bluetooth_power_on_default": true,
+        "bluetooth_call_behavior": true,
+        "inactivity_timer": true,
+        "mic_2_4_connection_status": true,
+        "eq_preset_names": true,
+        "eq_sync": true,
+        "parametric_eq": {
+          "protocol": "GAIA_V1V2",
+          "bands": 10,
+          "filter_count": 10,
+          "max_gain_db": 12.0,
+          "min_gain_db": -12.0,
+          "gain_step_db": 0.1,
+          "min_frequency_hz": 20,
+          "max_frequency_hz": 20001,
+          "min_q": 0.2,
+          "max_q": 10.0,
+          "type_codes": {
+            "disabled": 0,
+            "peaking": 1,
+            "lowPass": 2,
+            "highPass": 3,
+            "lowShelving": 4,
+            "highShelving": 5,
+            "notch": 6
+          },
+          "wire": "per-filter 8 bytes: int16 LE frequency (low 16 bits of clamped float), type u8, signed gain*10 u8, int16 LE q*1000; 3 filters per 20-byte command chunk",
+          "peripherals": [
+            "SPEAKER_24GHZ",
+            "SPEAKER_BT",
+            "MIC"
+          ],
+          "editor": "no interactive custom-filter editor found"
+        },
+        "anc": false,
+        "transparency": false,
+        "chatmix": true,
+        "wear_sense": false,
+        "button_remapping": false
+      },
+      "limits": {
+        "mic_volume": {
+          "min": 0,
+          "max": 7,
+          "step": 1
+        },
+        "sidetone": {
+          "min": 0,
+          "max": 3,
+          "step": 1
+        },
+        "mute_brightness": {
+          "min": 0,
+          "max": 3,
+          "step": 1
+        },
+        "inactivity_timer_values": "menu generated by Nova7ActivityViewModel; discrete int payload (see SetInactivityTimer command 2467)",
+        "bluetooth_call_behaviors": {
+          "doNothing": 0,
+          "attenuateOtherAudio": 1,
+          "muteOtherAudio": 2
+        },
+        "bluetooth_power_default": {
+          "off": 0,
+          "on": 1
+        },
+        "charging_status": {
+          "unknown": 0,
+          "charging": 1,
+          "notCharging": 2,
+          "discharging": 3
+        }
+      },
+      "evidence": [
+        "models/Consts.java:Consts.Nova7",
+        "models/device/nova7/Nova7ModelID.java",
+        "viewmodels/Nova7ActivityViewModel.java:688-690",
+        "services/bluetooth/devices/Nova7BTService.java",
+        "services/bluetooth/devices/Nova7BTService.smali:11300-12595 (baksmali recovery of JADX-skipped EQ methods)",
+        "services/database/DatabaseServiceImpl.java:311-319"
+      ]
+    },
+    {
+      "family": "Nova7",
+      "id": "9A217CE5-9CD6-4600-998D-7B29A2D1F729",
+      "bluetooth_name": "Arctis Nova 7X Gen 2",
+      "display_name": "Arctis Nova 7X Gen 2",
+      "friendly_name_key": "device.arctisNova7XGen2.name",
+      "engine_product_id": 272114332,
+      "engine_name": "brisket_xbox_rx",
+      "variant_group": "Nova 7",
+      "model_id_enum": "NOVA_7X_GEN_2",
+      "model_id_byte": 6,
+      "colors": [
+        "BLACK",
+        "WHITE",
+        "MAGENTA",
+        "UNDEFINED"
+      ],
+      "image_resources": [
+        "ova_7_device_black"
+      ],
+      "ble_advertised_service_uuids": [
+        "00103822-9C00-0000-0000-000000000000",
+        "00103822-8800-0000-0000-000000000000",
+        "00103822-7C00-0000-0000-000000000000",
+        "00103822-AA00-0000-0000-000000000000",
+        "00103822-A800-0000-0000-000000000000",
+        "00103822-A000-0000-0000-000000000000",
+        "00103822-A400-0000-0000-000000000000",
+        "00103822-AC00-0000-0000-000000000000",
+        "00103822-A600-0000-0000-000000000000"
+      ],
+      "ble_only_discovery": true,
+      "capabilities": {
+        "battery": true,
+        "charging_status": true,
+        "connection_24ghz_status": true,
+        "firmware_version": true,
+        "serial_number": true,
+        "factory_reset": true,
+        "save_profile": true,
+        "audio_mode": true,
+        "extended_range_mode": false,
+        "volume_limiter": true,
+        "microphone_volume": true,
+        "sidetone": true,
+        "microphone_mute": true,
+        "mute_brightness": true,
+        "bluetooth_power_on_default": true,
+        "bluetooth_call_behavior": true,
+        "inactivity_timer": true,
+        "mic_2_4_connection_status": true,
+        "eq_preset_names": true,
+        "eq_sync": true,
+        "parametric_eq": {
+          "protocol": "GAIA_V1V2",
+          "bands": 10,
+          "filter_count": 10,
+          "max_gain_db": 12.0,
+          "min_gain_db": -12.0,
+          "gain_step_db": 0.1,
+          "min_frequency_hz": 20,
+          "max_frequency_hz": 20001,
+          "min_q": 0.2,
+          "max_q": 10.0,
+          "type_codes": {
+            "disabled": 0,
+            "peaking": 1,
+            "lowPass": 2,
+            "highPass": 3,
+            "lowShelving": 4,
+            "highShelving": 5,
+            "notch": 6
+          },
+          "wire": "per-filter 8 bytes: int16 LE frequency (low 16 bits of clamped float), type u8, signed gain*10 u8, int16 LE q*1000; 3 filters per 20-byte command chunk",
+          "peripherals": [
+            "SPEAKER_24GHZ",
+            "SPEAKER_BT",
+            "MIC"
+          ],
+          "editor": "no interactive custom-filter editor found"
+        },
+        "anc": false,
+        "transparency": false,
+        "chatmix": true,
+        "wear_sense": false,
+        "button_remapping": false
+      },
+      "limits": {
+        "mic_volume": {
+          "min": 0,
+          "max": 7,
+          "step": 1
+        },
+        "sidetone": {
+          "min": 0,
+          "max": 3,
+          "step": 1
+        },
+        "mute_brightness": {
+          "min": 0,
+          "max": 3,
+          "step": 1
+        },
+        "inactivity_timer_values": "menu generated by Nova7ActivityViewModel; discrete int payload (see SetInactivityTimer command 2467)",
+        "bluetooth_call_behaviors": {
+          "doNothing": 0,
+          "attenuateOtherAudio": 1,
+          "muteOtherAudio": 2
+        },
+        "bluetooth_power_default": {
+          "off": 0,
+          "on": 1
+        },
+        "charging_status": {
+          "unknown": 0,
+          "charging": 1,
+          "notCharging": 2,
+          "discharging": 3
+        }
+      },
+      "evidence": [
+        "models/Consts.java:Consts.Nova7",
+        "models/device/nova7/Nova7ModelID.java",
+        "viewmodels/Nova7ActivityViewModel.java:688-690",
+        "services/bluetooth/devices/Nova7BTService.java",
+        "services/bluetooth/devices/Nova7BTService.smali:11300-12595 (baksmali recovery of JADX-skipped EQ methods)",
+        "services/database/DatabaseServiceImpl.java:311-319"
+      ]
+    },
+    {
+      "family": "NovaElite",
+      "id": "2be171de-d859-4f21-b54c-74ecbf3199bb",
+      "bluetooth_name": "Arctis Nova Elite",
+      "additional_classic_match_names": [
+        "Arctis Nova Elite"
+      ],
+      "display_name": "Arctis Nova Elite",
+      "friendly_name_key": "device.arctisNovaElite.name",
+      "engine_product_id": 272114249,
+      "engine_name": "arctis_nova_elite_rx",
+      "variant_group": "Nova Elite",
+      "colors": [
+        "BLACK",
+        "WHITE",
+        "SAGE_AND_GOLD",
+        "UNKNOWN"
+      ],
+      "image_resources": [
+        "nova_elite_device_black",
+        "nova_elite_device_sg",
+        "nova_elite_black_selection",
+        "nova_elite_pairing"
+      ],
+      "ble_advertised_service_uuids": [
+        "00103822-4900-0000-0000-000000000000",
+        "00103822-7600-0000-0000-000000000000"
+      ],
+      "ble_supported": true,
+      "simultaneous_device": true,
+      "capabilities": {
+        "protocol": "AIROHA",
+        "battery": true,
+        "charging_status": true,
+        "firmware_version": true,
+        "serial_number": true,
+        "custom_eq_names": true,
+        "eq_sync": true,
+        "preset_slots": [
+          "FLAT",
+          "BASSBOOST",
+          "FOCUS",
+          "SMILEY",
+          "CUSTOM",
+          "SONAR"
+        ],
+        "parametric_eq": {
+          "protocol": "AIROHA",
+          "bands": 10,
+          "gain_steps": 10,
+          "preset_type": "EQPresetTenBand raw signed int8 gains; no per-filter metadata in in-memory catalog"
+        },
+        "peripherals": [
+          "SPEAKER_24GHZ",
+          "SPEAKER_BT",
+          "MIC",
+          "SPEAKER_CHAT"
+        ],
+        "anc": true,
+        "noise_control": [
+          "OFF",
+          "TRANSPARENT",
+          "ANC"
+        ],
+        "anc_level": {
+          "min": 1,
+          "max": 3,
+          "step": 1,
+          "values": [
+            "LOW",
+            "MIDDLE",
+            "HIGH"
+          ]
+        },
+        "transparency_level": {
+          "min": 1,
+          "max": 10
+        },
+        "microphone_volume": true,
+        "sidetone": true,
+        "dual_sidetone_boom_and_on_ear": true,
+        "microphone_noise_reduction": {
+          "values": {
+            "BOTH_OFF": 0,
+            "BOOM_ON": 1,
+            "ON_EAR_ON": 16,
+            "BOTH_ON": 17
+          },
+          "boom_levels": "0..3",
+          "on_ear_levels": "0..3"
+        },
+        "mute_brightness": true,
+        "volume_limiter": true,
+        "bluetooth_power_on_default": true,
+        "bluetooth_call_behavior": true,
+        "inactivity_timer": true,
+        "extended_range_mode": false,
+        "extended_range_mode_note": "NovaEliteBTService implements ExtendedRangeModeService but get/setExtendedRangeMode throw NotImplementedError",
+        "power_options": true
+      },
+      "limits": {
+        "mic_volume": {
+          "min": 1,
+          "max": 10,
+          "step": 1
+        },
+        "sidetone": {
+          "min": 0,
+          "max": 10,
+          "step": 1,
+          "on_ear_min": 0,
+          "on_ear_max": 10
+        },
+        "mute_brightness": {
+          "min": 0,
+          "max": 10,
+          "step": 1
+        },
+        "boom_noise_reduction": {
+          "min": 0,
+          "max": 3
+        },
+        "on_ear_noise_reduction": {
+          "min": 0,
+          "max": 3
+        },
+        "inactivity_timer_codes": {
+          "NEVER": 0,
+          "ONE_MINUTE": 1,
+          "FIVE_MINUTES": 2,
+          "TEN_MINUTES": 3,
+          "FIFTEEN_MINUTES": 4,
+          "THIRTY_MINUTES": 5,
+          "SIXTY_MINUTES": 6
+        },
+        "anc_levels": {
+          "LOW": 1,
+          "MIDDLE": 2,
+          "HIGH": 3
+        },
+        "noise_control": {
+          "OFF": 0,
+          "TRANSPARENT": 1,
+          "ANC": 2
+        }
+      },
+      "builtin_presets": "presets_dump/nova_elite_builtin_presets.json",
+      "evidence": [
+        "models/device/novaElite/NovaEliteConsts.java",
+        "models/device/novaElite/NovaEliteCommandType.java",
+        "models/device/novaElite/NovaElite*.java",
+        "services/bluetooth/devices/NovaEliteBTService.java",
+        "services/devices/di/LegacyDevicesDeviceRegistration.java:45-113",
+        "services/database/DatabaseServiceImpl.java:320"
+      ]
+    },
+    {
+      "family": "NovaElite",
+      "bluetooth_name": "Arctis Nova Elite S&G",
+      "display_name": "Arctis Nova Elite S&G",
+      "friendly_name_key": "device.arctisNovaElite.name",
+      "variant_of": "Arctis Nova Elite",
+      "colors": [
+        "SAGE_AND_GOLD"
+      ],
+      "image_resources": [
+        "nova_elite_device_sg"
+      ],
+      "note": "NOVA_ELITE_SG_FRIENDLYNAME exists as a color display variant; no independent Room device seed/model ID was found. The base Nova Elite id and service are shared; discovery matches friendly name 'Arctis Nova Elite' (the S&G string is an alternate display name)."
+    },
+    {
+      "family": "NovaProOmni",
+      "id": null,
+      "bluetooth_name": "Arctis Nova Pro Omni",
+      "display_name": "Arctis Nova Pro Omni",
+      "friendly_name_key": null,
+      "engine_product_id": null,
+      "engine_name": null,
+      "variant_group": "Nova Pro Omni",
+      "colors": [
+        "BLACK",
+        "WHITE",
+        "AQUA",
+        "LAVENDER",
+        "MIDNIGHT",
+        "AMAZON",
+        "TBD",
+        "UNKNOWN"
+      ],
+      "image_resources": [
+        "nova_pro_omni_black",
+        "nova_pro_omni_graphite",
+        "nova_pro_omni_midnight",
+        "nova_pro_omni_white",
+        "nova_pro_omni_selection"
+      ],
+      "ble_advertised_service_uuids": [
+        "00103822-9600-0000-0000-000000000000"
+      ],
+      "ble_supported": true,
+      "simultaneous_device": true,
+      "capabilities": {
+        "protocol": "AIROHA",
+        "battery": true,
+        "charging_status": true,
+        "firmware_version": true,
+        "serial_number": true,
+        "custom_eq_names": true,
+        "preset_slots": [
+          "FLAT",
+          "BASSBOOST",
+          "FOCUS",
+          "SMILEY",
+          "CUSTOM",
+          "SONAR"
+        ],
+        "parametric_eq": {
+          "protocol": "AIROHA",
+          "bands": 10,
+          "gain_steps": 10,
+          "preset_type": "EQPresetTenBand raw signed int8 gains; no per-filter metadata in in-memory catalog"
+        },
+        "peripherals": [
+          "SPEAKER_24GHZ",
+          "SPEAKER_BT",
+          "MIC"
+        ],
+        "anc": true,
+        "noise_control": [
+          "OFF",
+          "TRANSPARENT",
+          "ANC"
+        ],
+        "anc_level": {
+          "min": 1,
+          "max": 3,
+          "step": 1,
+          "values": [
+            "LOW",
+            "MIDDLE",
+            "HIGH"
+          ]
+        },
+        "transparency_level": "setTransparencyLevel(int) payload one byte",
+        "microphone_volume": true,
+        "sidetone": true,
+        "dual_sidetone_boom_and_on_ear": true,
+        "microphone_noise_reduction": {
+          "values": [
+            "BoomMicReduction",
+            "OnEarMicReduction"
+          ]
+        },
+        "mute_brightness": true,
+        "volume_limiter": true,
+        "bluetooth_power_on_default": true,
+        "bluetooth_call_behavior": true,
+        "inactivity_timer": true,
+        "chatmix": false,
+        "power_options": true
+      },
+      "limits": {
+        "mic_volume": {
+          "min": 1,
+          "max": 10,
+          "step": 1
+        },
+        "sidetone": {
+          "range": "two values in payload 56 (boom and on-ear; both int; 0..10 per constants)"
+        },
+        "mute_brightness": {
+          "min": 0,
+          "max": 10,
+          "step": 1
+        },
+        "inactivity_timer_codes": {
+          "NEVER": 0,
+          "ONE_MINUTE": 1,
+          "FIVE_MINUTES": 2,
+          "TEN_MINUTES": 3,
+          "FIFTEEN_MINUTES": 4,
+          "THIRTY_MINUTES": 5,
+          "SIXTY_MINUTES": 6
+        },
+        "noise_control": {
+          "OFF": 0,
+          "TRANSPARENT": 1,
+          "ANC": 2
+        }
+      },
+      "builtin_presets": "presets_dump/nova_pro_omni_builtin_presets.json",
+      "evidence": [
+        "npi_nova_pro_omni/models/NovaProOmniConsts.java",
+        "npi_nova_pro_omni/models/NovaProOmni*.java",
+        "npi_nova_pro_omni/NovaProOmniBTService.java:1535-3704",
+        "npi_nova_pro_omni/NovaProOmniDeviceRegistration.java:24-155",
+        "npi_nova_pro_omni/NovaProOmniAirohaDevicePayloadHelper.java"
+      ]
+    }
+  ],
+  "variant_count": 19,
+  "family_count": 3,
+  "capability_matrix_columns": [
+    "battery",
+    "charging_status",
+    "firmware_version",
+    "serial_number",
+    "audio_mode",
+    "extended_range_mode",
+    "volume_limiter",
+    "microphone_volume",
+    "sidetone",
+    "mute_brightness",
+    "noise_control",
+    "anc",
+    "transparency",
+    "eq_sync",
+    "parametric_eq",
+    "chatmix",
+    "wear_sense",
+    "button_remapping"
+  ]
+}

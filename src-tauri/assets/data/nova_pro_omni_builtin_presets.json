@@ -1,0 +1,261 @@
+{
+  "source": "npi_nova_pro_omni/NovaProOmniBTService.java",
+  "speaker": {
+    "line": 558,
+    "presets": [
+      {
+        "name": "Flat",
+        "shortName": "FLAT",
+        "isCustom": false,
+        "gains": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "slotEnum": "FLAT",
+        "slot": 0
+      },
+      {
+        "name": "Bass Boost",
+        "shortName": "BASS",
+        "isCustom": false,
+        "gains": [
+          35,
+          55,
+          40,
+          10,
+          -16,
+          -16,
+          -11,
+          -11,
+          -11,
+          -11
+        ],
+        "slotEnum": "BASSBOOST",
+        "slot": 1
+      },
+      {
+        "name": "Focus",
+        "shortName": "FOCUS",
+        "isCustom": false,
+        "gains": [
+          -51,
+          -36,
+          -11,
+          -36,
+          -26,
+          40,
+          60,
+          35,
+          -36,
+          0
+        ],
+        "slotEnum": "FOCUS",
+        "slot": 2
+      },
+      {
+        "name": "Smiley",
+        "shortName": "SMILEY",
+        "isCustom": false,
+        "gains": [
+          30,
+          35,
+          15,
+          -16,
+          -41,
+          -41,
+          -26,
+          15,
+          30,
+          40
+        ],
+        "slotEnum": "SMILEY",
+        "slot": 3
+      }
+    ]
+  },
+  "microphone": {
+    "line": 559,
+    "presets": [
+      {
+        "name": "Flat",
+        "shortName": "FLAT",
+        "isCustom": false,
+        "gains": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "slotEnum": "FLAT",
+        "slot": 0
+      },
+      {
+        "name": "Balanced",
+        "shortName": "BAL",
+        "isCustom": false,
+        "gains": [
+          -101,
+          0,
+          0,
+          -31,
+          -21,
+          0,
+          20,
+          30,
+          10,
+          0
+        ],
+        "slotEnum": "BALANCED",
+        "slot": 1
+      },
+      {
+        "name": "Broadcast High Pitch",
+        "shortName": "BC HI",
+        "isCustom": false,
+        "gains": [
+          -101,
+          -101,
+          -31,
+          60,
+          30,
+          -26,
+          0,
+          30,
+          40,
+          40
+        ],
+        "slotEnum": "BROADCAST_HIGH",
+        "slot": 2
+      },
+      {
+        "name": "Broadcast Low Pitch",
+        "shortName": "BC LO",
+        "isCustom": false,
+        "gains": [
+          -101,
+          20,
+          50,
+          20,
+          -31,
+          -21,
+          0,
+          30,
+          40,
+          40
+        ],
+        "slotEnum": "BROADCAST_LOW",
+        "slot": 3
+      },
+      {
+        "name": "Clarity Low Pitch",
+        "shortName": "CT LO",
+        "isCustom": false,
+        "gains": [
+          -101,
+          -31,
+          -26,
+          0,
+          0,
+          0,
+          30,
+          40,
+          40,
+          40
+        ],
+        "slotEnum": "CLARITY_LOW",
+        "slot": 4
+      },
+      {
+        "name": "Clarity High Pitch",
+        "shortName": "CT HI",
+        "isCustom": false,
+        "gains": [
+          -101,
+          -101,
+          -41,
+          -41,
+          0,
+          0,
+          30,
+          40,
+          40,
+          40
+        ],
+        "slotEnum": "CLARITY_HIGH",
+        "slot": 5
+      },
+      {
+        "name": "Deep Voice",
+        "shortName": "DEEP",
+        "isCustom": false,
+        "gains": [
+          -101,
+          40,
+          40,
+          30,
+          0,
+          -31,
+          -11,
+          0,
+          0,
+          0
+        ],
+        "slotEnum": "DEEP",
+        "slot": 6
+      },
+      {
+        "name": "Less Nasal",
+        "shortName": "NASAL",
+        "isCustom": false,
+        "gains": [
+          -101,
+          0,
+          0,
+          0,
+          -21,
+          -41,
+          -21,
+          20,
+          40,
+          0
+        ],
+        "slotEnum": "NASAL",
+        "slot": 7
+      },
+      {
+        "name": "Walkie Talkie",
+        "shortName": "WKTK",
+        "isCustom": false,
+        "gains": [
+          -101,
+          -101,
+          -101,
+          -101,
+          50,
+          60,
+          60,
+          50,
+          -101,
+          -101
+        ],
+        "slotEnum": "WALKIE_TALKIE",
+        "slot": 9
+      }
+    ]
+  },
+  "note": "Names, short names, isCustom, signed int8 gains in 10 bands, and slot constants exactly follow app in-memory StateFlow catalogs (not the Room seed database)."
+}

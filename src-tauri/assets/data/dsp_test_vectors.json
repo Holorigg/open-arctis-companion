@@ -1,0 +1,1846 @@
+{
+  "schema": "arctis-re.dsp-test-vectors.v1",
+  "generatedBy": "_work/generate_vectors.py",
+  "library": {
+    "abi": "arm64-v8a",
+    "path": "native/arm64-v8a/libDspConfig.so",
+    "sizeBytes": 77832,
+    "sha256": "6626b0d16bbc0b9303de1c174669b56849588eab0ab1024f8af43537b9157b1a"
+  },
+  "provenance": {
+    "method": "Unicorn 2.1.4 AArch64 execution of the unmodified shipped ELF; internal calculateEq, BiquadCorrect, AssembleModuleData called with AAPCS64 register arguments",
+    "jni_facade": "No JNIEnv was fabricated. The JNI wrappers' output is reconstructed by calling the same internal routines in the same order: Java_com_realsil_sdk_bbpro_DspConfig_calculateEq @ ELF 0x10dd0 -> calculateEq @ 0x10944 -> getSpkEqData @ 0x107c8 -> AssembleModuleData @ 0x1035c; correctGains @ 0x11238 -> BiquadCorrect @ 0xdf38.",
+    "harness": "_work/emu_arm64.py",
+    "harness_independent_reference": "_work/dsp_reference.py",
+    "generator": "_work/generate_vectors.py",
+    "libm_stubs": "imported pow/log10/log/sincos/cos/tan/acos/ldexp executed by host Python math (CPython on this machine). Quantized results were identical to an independent formula transcription. Actual Android/Bionic libm values were not available for device-vs-host bit comparison; see caveat below.",
+    "debug_stubs": "Android __android_log_print and unused printf return 0; vsnprintf/__vsnprintf_chk write an empty C string; debug string formatting only, no DSP state input.",
+    "tls": "TPIDR_EL0 mapped and set to a zeroed 0x1000-byte TLS page so stack-protector reads compare equal."
+  },
+  "verification": {
+    "evaluation": "2x replay per vector in the same Unicorn instance; quantized header/stage/packed bytes compared to independent formula reference; BiquadCorrect corrected gains + both response buffers compared numerically to independent reference",
+    "all_unicorn_replays_exact": true,
+    "formula_reference_quantized_equal_count": 21,
+    "formula_reference_packet_equal_count": 21,
+    "max_abs_corrected_gains_diff": 1.7541523789077473e-13,
+    "max_abs_response_db_diff": 1.8705037518884637e-12,
+    "biquad_correct_passes_reference": 101,
+    "caveat": "The host math library supplies the imported transcendentals. Formula reference and Unicorn agree on all quantized fields/packets; this is not a claim that host libm equals Android Bionic libm bit-for-bit for every intermediate double."
+  },
+  "quantization": {
+    "perStage": "SignedQuant(double, bits=32, frac=30), FRINTA ties-away, clamp to [-2^31, 2^31-1]; five int32 per stage in order b0,b1,b2,a1,a2; Q1.30 little-endian",
+    "headerGain": "SignedQuant(dB2Linear(globalGainDb)*product(stage normalization scales), bits=24, frac=12), then header = (gain24 << 8) | 0x40 | (stageCount & 0xf)",
+    "headerBits": "bits[3:0]=stageCount; bits[5:4]=0; bit6=1; bits[7:4]=0x4; bits[31:8]=signed 24-bit gain at Q12",
+    "preStageFix": "FilterCoefFix rounds a1,a2,b1,b2 to nearest/ties-away multiple of 2^-30 before getSpkEqData's SignedQuant; b0 is not rounded by FilterCoefFix"
+  },
+  "packetLayout": {
+    "totalBytes": "16 + 20*n for n>=1 (n=stageCount)",
+    "bytes0to1": "02 10 (u16 LE 0x1002)",
+    "bytes2to3": "u16 LE wordCount=(payloadLength+3)>>2; high 2 bits of byte3 zero in observed path",
+    "payload": "bytes4..(4+payloadLength): u16 lenA=0; u16 lenB=8+20*n; u32 zero; u32 headerWord; then n times five int32 LE [b0,b1,b2,a1,a2]",
+    "padding": "payloadLength=12+20*n is already multiple of 4; final array length =4+payloadLength=16+20*n (n>=1)",
+    "matchJava": "EqCodec.calculateEqWrapper strips first 12 bytes before wrapping EqWrapper.eqData; EqCodec.decodeAudioEq prepends an 8-byte envelope [u16 0][u16 i+4][u32 0] before parseEq"
+  },
+  "filterTypeMap": {
+    "0": "PeakFilter (custom alpha/Q mapping)",
+    "1": "ShelvingLPFilter",
+    "2": "ShelvingHPFilter",
+    "3": "LowPassFilter(order=2)",
+    "4": "HighPassFilter(order=2)",
+    "5": "PeakFilterCookBook (RBJ)",
+    "6": "BandPassFilter",
+    "7": "BandRejectFilter",
+    "8": "AllPassFilter(order=2)"
+  },
+  "otherTypeBehavior": "biquadType 0 or any value not in 1..8 calls PeakFilter; 1 shelf LP; 2 shelf HP; 3 LP order2; 4 HP order2; 5 RBJ peak; 6 bandpass; 7 bandreject; 8 allpass order2",
+  "sampleRateMap": {
+    "calculateEqInternalIndex": {
+      "16000": 0,
+      "32000": 1,
+      "44100": 2,
+      "48000": 3,
+      "96000": 4,
+      "192000": 5
+    },
+    "JNIcalculateEqModuleIndex": {
+      "16000": 6,
+      "44100": 7,
+      "48000": 8,
+      "96000": 9,
+      "192000": 10
+    },
+    "unsupportedInJniPath": "32000 and all other rates skip AssembleModuleData after setting length=256; JNI returns new byte[256] copied from uninitialized stack. Do not use as deterministic output."
+  },
+  "vectors": [
+    {
+      "id": "v01_flat_0db_48k",
+      "name": "Flat 0 dB custom-peaking stage at 1 kHz",
+      "tags": [
+        "flat"
+      ],
+      "input": {
+        "sampleRate": 48000,
+        "globalGainDb": 0.0,
+        "gainsDb": [
+          0.0
+        ],
+        "freqHz": [
+          1000.0
+        ],
+        "q": [
+          0.7071067811865476
+        ],
+        "biquadType": [
+          0
+        ]
+      },
+      "output": {
+        "headerWordU32": 1048641,
+        "headerWordHex": "0x00100041",
+        "headerFields": {
+          "stageCountLowNibble": 1,
+          "bit6FixedFlag": 1,
+          "guardBitsFieldBits4to7": 4,
+          "gainQ12Signed24": 4096,
+          "gainQ12Hex": "0x001000"
+        },
+        "sampleRateIndex": 3,
+        "moduleIndex": 8,
+        "packedByteLength": 36,
+        "packedBytesHex": "0210080000001c0000000000410010000000004032a4d88ba0f1273532a4d88ba0f12735",
+        "packedSha256": "2f4cd6d65771deb7aef5c15ddfb516fa064e3f917b47784e6bfd0aa7b969d496",
+        "quantizedStagesQ30": [
+          {
+            "b0": 1073741824,
+            "b1": -1948736462,
+            "b2": 891810208,
+            "a1": -1948736462,
+            "a2": 891810208,
+            "hexLE": [
+              "0x40000000",
+              "0x8bd8a432",
+              "0x3527f1a0",
+              "0x8bd8a432",
+              "0x3527f1a0"
+            ]
+          }
+        ],
+        "correctGains": [
+          -4.342935534877577e-10
+        ],
+        "correctGainsInitialResponseDb": [
+          4.3429451781522366e-10
+        ],
+        "correctGainsFinalResponseDb": [
+          -9.643274665532871e-16
+        ]
+      },
+      "verification": {
+        "unicorn_replay_exact": true,
+        "formula_reference_quantized_equal": true,
+        "formula_reference_packet_equal": true,
+        "formula_reference_correct_gains_max_abs_diff": 9.643274670145797e-16,
+        "formula_reference_response_db_max_abs_diff": 9.643274665532875e-16
+      }
+    },
+    {
+      "id": "v02_boost_plus6_custom_peak_48k",
+      "name": "Custom peak (type 0) +6 dB, 1 kHz, Q=2",
+      "tags": [
+        "boost",
+        "peak",
+        "type0"
+      ],
+      "input": {
+        "sampleRate": 48000,
+        "globalGainDb": 0.0,
+        "gainsDb": [
+          6.0
+        ],
+        "freqHz": [
+          1000.0
+        ],
+        "q": [
+          2.0
+        ],
+        "biquadType": [
+          0
+        ]
+      },
+      "output": {
+        "headerWordU32": 1048641,
+        "headerWordHex": "0x00100041",
+        "headerFields": {
+          "stageCountLowNibble": 1,
+          "bit6FixedFlag": 1,
+          "guardBitsFieldBits4to7": 4,
+          "gainQ12Signed24": 4096,
+          "gainQ12Hex": "0x001000"
+        },
+        "sampleRateIndex": 3,
+        "moduleIndex": 8,
+        "packedByteLength": 36,
+        "packedBytesHex": "0210080000001c0000000000410010002ab704424acd1d8525efec394acd1d854fa6f13b",
+        "packedSha256": "0c5dcf87a76b76714b7fa4247a9dfb77215f644e297de4811a7fd55dade3486d",
+        "quantizedStagesQ30": [
+          {
+            "b0": 1107605290,
+            "b1": -2061644470,
+            "b2": 971829029,
+            "a1": -2061644470,
+            "a2": 1005692495,
+            "hexLE": [
+              "0x4204b72a",
+              "0x851dcd4a",
+              "0x39ecef25",
+              "0x851dcd4a",
+              "0x3bf1a64f"
+            ]
+          }
+        ],
+        "correctGains": [
+          5.999999999890898
+        ],
+        "correctGainsInitialResponseDb": [
+          6.000000000109096
+        ],
+        "correctGainsFinalResponseDb": [
+          5.9999999999999964
+        ]
+      },
+      "verification": {
+        "unicorn_replay_exact": true,
+        "formula_reference_quantized_equal": true,
+        "formula_reference_packet_equal": true,
+        "formula_reference_correct_gains_max_abs_diff": 8.881784197001252e-16,
+        "formula_reference_response_db_max_abs_diff": 9.769962616701378e-15
+      }
+    },
+    {
+      "id": "v03_cut_minus6_custom_peak_48k",
+      "name": "Custom peak (type 0) -6 dB, 1 kHz, Q=2",
+      "tags": [
+        "cut",
+        "peak",
+        "type0"
+      ],
+      "input": {
+        "sampleRate": 48000,
+        "globalGainDb": 0.0,
+        "gainsDb": [
+          -6.0
+        ],
+        "freqHz": [
+          1000.0
+        ],
+        "q": [
+          2.0
+        ],
+        "biquadType": [
+          0
+        ]
+      },
+      "output": {
+        "headerWordU32": 1048641,
+        "headerWordHex": "0x00100041",
+        "headerFields": {
+          "stageCountLowNibble": 1,
+          "bit6FixedFlag": 1,
+          "guardBitsFieldBits4to7": 4,
+          "gainQ12Signed24": 4096,
+          "gainQ12Hex": "0x001000"
+        },
+        "sampleRateIndex": 3,
+        "moduleIndex": 8,
+        "packedByteLength": 36,
+        "packedBytesHex": "0210080000001c00000000004100100015150b3e8497df88647a1c3a8497df887a8f2738",
+        "packedSha256": "35cac3e48c8cd57ffd7e70fa1e728b6c018d7ce03f6ea8edd21ea61425d110af",
+        "quantizedStagesQ30": [
+          {
+            "b0": 1040913685,
+            "b1": -1998612604,
+            "b2": 974944868,
+            "a1": -1998612604,
+            "a2": 942116730,
+            "hexLE": [
+              "0x3e0b1515",
+              "0x88df9784",
+              "0x3a1c7a64",
+              "0x88df9784",
+              "0x38278f7a"
+            ]
+          }
+        ],
+        "correctGains": [
+          -6.00000000172894
+        ],
+        "correctGainsInitialResponseDb": [
+          -5.999999998271041
+        ],
+        "correctGainsFinalResponseDb": [
+          -5.9999999999999964
+        ]
+      },
+      "verification": {
+        "unicorn_replay_exact": true,
+        "formula_reference_quantized_equal": true,
+        "formula_reference_packet_equal": true,
+        "formula_reference_correct_gains_max_abs_diff": 1.5987211554602254e-14,
+        "formula_reference_response_db_max_abs_diff": 1.7763568394002505e-14
+      }
+    },
+    {
+      "id": "v04_cookbook_plus9_44k1_global_minus3",
+      "name": "RBJ peak (type 5) +9 dB, 2.5 kHz, Q=1.4, 44.1 kHz, global -3 dB",
+      "tags": [
+        "boost",
+        "cookbook",
+        "44100",
+        "global-gain"
+      ],
+      "input": {
+        "sampleRate": 44100,
+        "globalGainDb": -3.0,
+        "gainsDb": [
+          9.0
+        ],
+        "freqHz": [
+          2500.0
+        ],
+        "q": [
+          1.4
+        ],
+        "biquadType": [
+          5
+        ]
+      },
+      "output": {
+        "headerWordU32": 742465,
+        "headerWordHex": "0x000b5441",
+        "headerFields": {
+          "stageCountLowNibble": 1,
+          "bit6FixedFlag": 1,
+          "guardBitsFieldBits4to7": 4,
+          "gainQ12Signed24": 2900,
+          "gainQ12Hex": "0x000b54"
+        },
+        "sampleRateIndex": 2,
+        "moduleIndex": 7,
+        "packedByteLength": 36,
+        "packedBytesHex": "0210080000001c000000000041540b00c9710948afab5190ee9d1f2fafab5190b70f2937",
+        "packedSha256": "3062830ab9ac7b06f43bfca0176a6c8e4eb5671bc2f288ab2ef92b00757203b4",
+        "quantizedStagesQ30": [
+          {
+            "b0": 1208578505,
+            "b1": -1873695825,
+            "b2": 790601198,
+            "a1": -1873695825,
+            "a2": 925437879,
+            "hexLE": [
+              "0x480971c9",
+              "0x9051abaf",
+              "0x2f1f9dee",
+              "0x9051abaf",
+              "0x37290fb7"
+            ]
+          }
+        ],
+        "correctGains": [
+          8.999999999945322
+        ],
+        "correctGainsInitialResponseDb": [
+          9.000000000054678
+        ],
+        "correctGainsFinalResponseDb": [
+          9.0
+        ]
+      },
+      "verification": {
+        "unicorn_replay_exact": true,
+        "formula_reference_quantized_equal": true,
+        "formula_reference_packet_equal": true,
+        "formula_reference_correct_gains_max_abs_diff": 8.881784197001252e-15,
+        "formula_reference_response_db_max_abs_diff": 8.881784197001252e-15
+      }
+    },
+    {
+      "id": "v05_lowshelf_plus6_48k",
+      "name": "Low shelf (type 1) +6 dB, 200 Hz, Q=1/sqrt(2)",
+      "tags": [
+        "shelf",
+        "lowshelf",
+        "boost",
+        "type1"
+      ],
+      "input": {
+        "sampleRate": 48000,
+        "globalGainDb": 0.0,
+        "gainsDb": [
+          6.0
+        ],
+        "freqHz": [
+          200.0
+        ],
+        "q": [
+          0.7071067811865476
+        ],
+        "biquadType": [
+          1
+        ]
+      },
+      "output": {
+        "headerWordU32": 1048641,
+        "headerWordHex": "0x00100041",
+        "headerFields": {
+          "stageCountLowNibble": 1,
+          "bit6FixedFlag": 1,
+          "guardBitsFieldBits4to7": 4,
+          "gainQ12Signed24": 4096,
+          "gainQ12Hex": "0x001000"
+        },
+        "sampleRateIndex": 3,
+        "moduleIndex": 8,
+        "packedByteLength": 36,
+        "packedBytesHex": "0210080000001c000000000041001000b79a69405641028250c2a33d1f5cfe81cf77093e",
+        "packedSha256": "fbfd93b1740fbf5069fdd5432882846b43d4025d2a4824092614a9519d158bfa",
+        "quantizedStagesQ30": [
+          {
+            "b0": 1080662711,
+            "b1": -2113781418,
+            "b2": 1034142288,
+            "a1": -2114036705,
+            "a2": 1040807887,
+            "hexLE": [
+              "0x40699ab7",
+              "0x82024156",
+              "0x3da3c250",
+              "0x81fe5c1f",
+              "0x3e0977cf"
+            ]
+          }
+        ],
+        "correctGains": [
+          5.999999999890876
+        ],
+        "correctGainsInitialResponseDb": [
+          6.00000000010912
+        ],
+        "correctGainsFinalResponseDb": [
+          6.000000000000004
+        ]
+      },
+      "verification": {
+        "unicorn_replay_exact": true,
+        "formula_reference_quantized_equal": true,
+        "formula_reference_packet_equal": true,
+        "formula_reference_correct_gains_max_abs_diff": 5.062616992290714e-14,
+        "formula_reference_response_db_max_abs_diff": 3.730349362740526e-14
+      }
+    },
+    {
+      "id": "v06_highshelf_minus4p5_48k",
+      "name": "High shelf (type 2) -4.5 dB, 5 kHz, Q=1/sqrt(2)",
+      "tags": [
+        "shelf",
+        "highshelf",
+        "cut",
+        "type2"
+      ],
+      "input": {
+        "sampleRate": 48000,
+        "globalGainDb": 0.0,
+        "gainsDb": [
+          -4.5
+        ],
+        "freqHz": [
+          5000.0
+        ],
+        "q": [
+          0.7071067811865476
+        ],
+        "biquadType": [
+          2
+        ]
+      },
+      "output": {
+        "headerWordU32": 1048641,
+        "headerWordHex": "0x00100041",
+        "headerFields": {
+          "stageCountLowNibble": 1,
+          "bit6FixedFlag": 1,
+          "guardBitsFieldBits4to7": 4,
+          "gainQ12Signed24": 4096,
+          "gainQ12Hex": "0x001000"
+        },
+        "sampleRateIndex": 3,
+        "moduleIndex": 8,
+        "packedByteLength": 36,
+        "packedBytesHex": "0210080000001c00000000004100100062efca2a798c10d57a99360ff210ceb26204441c",
+        "packedSha256": "46e102fe76eb3f2aab4bc10d3657d6bec3594427f4902d275cefda891c657c53",
+        "quantizedStagesQ30": [
+          {
+            "b0": 717942626,
+            "b1": -720335751,
+            "b2": 255236474,
+            "a1": -1295118094,
+            "a2": 474219618,
+            "hexLE": [
+              "0x2acaef62",
+              "0xd5108c79",
+              "0x0f36997a",
+              "0xb2ce10f2",
+              "0x1c440462"
+            ]
+          }
+        ],
+        "correctGains": [
+          -4.5000000012240085
+        ],
+        "correctGainsInitialResponseDb": [
+          -4.499999998775991
+        ],
+        "correctGainsFinalResponseDb": [
+          -4.499999999999998
+        ]
+      },
+      "verification": {
+        "unicorn_replay_exact": true,
+        "formula_reference_quantized_equal": true,
+        "formula_reference_packet_equal": true,
+        "formula_reference_correct_gains_max_abs_diff": 8.881784197001252e-16,
+        "formula_reference_response_db_max_abs_diff": 2.6645352591003757e-15
+      }
+    },
+    {
+      "id": "v07_lowpass_second_order_48k",
+      "name": "2nd-order Butterworth low-pass (type 3), 800 Hz, 0 dB",
+      "tags": [
+        "lowpass",
+        "type3"
+      ],
+      "input": {
+        "sampleRate": 48000,
+        "globalGainDb": 0.0,
+        "gainsDb": [
+          0.0
+        ],
+        "freqHz": [
+          800.0
+        ],
+        "q": [
+          0.7071067811865476
+        ],
+        "biquadType": [
+          3
+        ]
+      },
+      "output": {
+        "headerWordU32": 1048641,
+        "headerWordHex": "0x00100041",
+        "headerFields": {
+          "stageCountLowNibble": 1,
+          "bit6FixedFlag": 1,
+          "guardBitsFieldBits4to7": 4,
+          "gainQ12Signed24": 4096,
+          "gainQ12Hex": "0x001000"
+        },
+        "sampleRateIndex": 3,
+        "moduleIndex": 8,
+        "packedByteLength": 36,
+        "packedBytesHex": "0210080000001c000000000041001000b8c9290071935300b8c92900966e76894bb83037",
+        "packedSha256": "dd6f4f5ed2f93c3fd767bddb7dbcdcdf60d1f0b2064b07e42161a9c97182679d",
+        "quantizedStagesQ30": [
+          {
+            "b0": 2738616,
+            "b1": 5477233,
+            "b2": 2738616,
+            "a1": -1988727146,
+            "a2": 925939787,
+            "hexLE": [
+              "0x0029c9b8",
+              "0x00539371",
+              "0x0029c9b8",
+              "0x89766e96",
+              "0x3730b84b"
+            ]
+          }
+        ],
+        "correctGains": [
+          -4.3429548214268964e-10
+        ],
+        "correctGainsInitialResponseDb": [
+          4.3429451781522366e-10
+        ],
+        "correctGainsFinalResponseDb": [
+          9.64327466553287e-16
+        ]
+      },
+      "verification": {
+        "unicorn_replay_exact": true,
+        "formula_reference_quantized_equal": true,
+        "formula_reference_packet_equal": true,
+        "formula_reference_correct_gains_max_abs_diff": 7.714619730326373e-15,
+        "formula_reference_response_db_max_abs_diff": 5.7859647993197256e-15
+      }
+    },
+    {
+      "id": "v08_highpass_second_order_48k",
+      "name": "2nd-order Butterworth high-pass (type 4), 120 Hz, 0 dB",
+      "tags": [
+        "highpass",
+        "type4"
+      ],
+      "input": {
+        "sampleRate": 48000,
+        "globalGainDb": 0.0,
+        "gainsDb": [
+          0.0
+        ],
+        "freqHz": [
+          120.0
+        ],
+        "q": [
+          0.7071067811865476
+        ],
+        "biquadType": [
+          4
+        ]
+      },
+      "output": {
+        "headerWordU32": 1048641,
+        "headerWordHex": "0x00100041",
+        "headerFields": {
+          "stageCountLowNibble": 1,
+          "bit6FixedFlag": 1,
+          "guardBitsFieldBits4to7": 4,
+          "gainQ12Signed24": 4096,
+          "gainQ12Hex": "0x001000"
+        },
+        "sampleRateIndex": 3,
+        "moduleIndex": 8,
+        "packedByteLength": 36,
+        "packedBytesHex": "0210080000001c000000000041001000c2064b3f7cf26981c2064b3f3df26b81460d983e",
+        "packedSha256": "74340999d46e69fb9392a476c8005d1bdfa5791e35c5c139a04833adfa707100",
+        "quantizedStagesQ30": [
+          {
+            "b0": 1061881538,
+            "b1": -2123763076,
+            "b2": 1061881538,
+            "a1": -2123632067,
+            "a2": 1050152262,
+            "hexLE": [
+              "0x3f4b06c2",
+              "0x8169f27c",
+              "0x3f4b06c2",
+              "0x816bf23d",
+              "0x3e980d46"
+            ]
+          }
+        ],
+        "correctGains": [
+          -4.3433550173255185e-10
+        ],
+        "correctGainsInitialResponseDb": [
+          4.3429451781522366e-10
+        ],
+        "correctGainsFinalResponseDb": [
+          2.6036841596938673e-14
+        ]
+      },
+      "verification": {
+        "unicorn_replay_exact": true,
+        "formula_reference_quantized_equal": true,
+        "formula_reference_packet_equal": true,
+        "formula_reference_correct_gains_max_abs_diff": 2.94119877281507e-14,
+        "formula_reference_response_db_max_abs_diff": 2.941198772987518e-14
+      }
+    },
+    {
+      "id": "v09_bandpass_plus6_q3_48k",
+      "name": "Band-pass (type 6) +6 dB linear pass-band gain, 1 kHz, Q=3",
+      "tags": [
+        "bandpass",
+        "type6"
+      ],
+      "input": {
+        "sampleRate": 48000,
+        "globalGainDb": 0.0,
+        "gainsDb": [
+          6.0
+        ],
+        "freqHz": [
+          1000.0
+        ],
+        "q": [
+          3.0
+        ],
+        "biquadType": [
+          6
+        ]
+      },
+      "output": {
+        "headerWordU32": 1048641,
+        "headerWordHex": "0x00100041",
+        "headerFields": {
+          "stageCountLowNibble": 1,
+          "bit6FixedFlag": 1,
+          "guardBitsFieldBits4to7": 4,
+          "gainQ12Signed24": 4096,
+          "gainQ12Hex": "0x001000"
+        },
+        "sampleRateIndex": 3,
+        "moduleIndex": 8,
+        "packedByteLength": 36,
+        "packedBytesHex": "0210080000001c0000000000410010005b04b80200000000a5fb47fd2b09cc839054463d",
+        "packedSha256": "80b6b91ee1b35bc6872b051dacae1372b5c88fbdde50f4b8a3e54fa0edf97af0",
+        "quantizedStagesQ30": [
+          {
+            "b0": 45614171,
+            "b1": 0,
+            "b2": -45614171,
+            "a1": -2083780309,
+            "a2": 1028019344,
+            "hexLE": [
+              "0x02b8045b",
+              "0x00000000",
+              "0xfd47fba5",
+              "0x83cc092b",
+              "0x3d465490"
+            ]
+          }
+        ],
+        "correctGains": [
+          5.999999999890909
+        ],
+        "correctGainsInitialResponseDb": [
+          6.000000000109082
+        ],
+        "correctGainsFinalResponseDb": [
+          6.000000000000006
+        ]
+      },
+      "verification": {
+        "unicorn_replay_exact": true,
+        "formula_reference_quantized_equal": true,
+        "formula_reference_packet_equal": true,
+        "formula_reference_correct_gains_max_abs_diff": 3.552713678800501e-14,
+        "formula_reference_response_db_max_abs_diff": 3.4638958368304884e-14
+      }
+    },
+    {
+      "id": "v10_notch_minus3_q5_48k",
+      "name": "Band-reject/notch (type 7) -3 dB linear scale, 6 kHz, Q=5",
+      "tags": [
+        "notch",
+        "bandreject",
+        "type7"
+      ],
+      "input": {
+        "sampleRate": 48000,
+        "globalGainDb": 0.0,
+        "gainsDb": [
+          -3.0
+        ],
+        "freqHz": [
+          6000.0
+        ],
+        "q": [
+          5.0
+        ],
+        "biquadType": [
+          7
+        ]
+      },
+      "output": {
+        "headerWordU32": 1048641,
+        "headerWordHex": "0x00100041",
+        "headerFields": {
+          "stageCountLowNibble": 1,
+          "bit6FixedFlag": 1,
+          "guardBitsFieldBits4to7": 4,
+          "gainQ12Signed24": 4096,
+          "gainQ12Hex": "0x001000"
+        },
+        "sampleRateIndex": 3,
+        "moduleIndex": 8,
+        "packedByteLength": 36,
+        "packedBytesHex": "0210080000001c00000000004100100003fa502a89db27c403fa502a3fb977abedf88b37",
+        "packedSha256": "1504125acede20c784bbe1d3f1f7612e561e2c17d70eb44ff40cbd3bc6039842",
+        "quantizedStagesQ30": [
+          {
+            "b0": 709949955,
+            "b1": -1004020855,
+            "b2": 709949955,
+            "a1": -1418217153,
+            "a2": 931920109,
+            "hexLE": [
+              "0x2a50fa03",
+              "0xc427db89",
+              "0x2a50fa03",
+              "0xab77b93f",
+              "0x378bf8ed"
+            ]
+          }
+        ],
+        "correctGains": [
+          -3.0000000008665317
+        ],
+        "correctGainsInitialResponseDb": [
+          -2.9999999991334683
+        ],
+        "correctGainsFinalResponseDb": [
+          -2.9999999999999956
+        ]
+      },
+      "verification": {
+        "unicorn_replay_exact": true,
+        "formula_reference_quantized_equal": true,
+        "formula_reference_packet_equal": true,
+        "formula_reference_correct_gains_max_abs_diff": 1.7763568394002505e-15,
+        "formula_reference_response_db_max_abs_diff": 5.329070518200751e-15
+      }
+    },
+    {
+      "id": "v11_allpass_plus6_48k",
+      "name": "All-pass (type 8) +6 dB output scale, 1 kHz, Q=2 (observed a2=1.0 quirk)",
+      "tags": [
+        "allpass",
+        "type8",
+        "observed-quirk"
+      ],
+      "input": {
+        "sampleRate": 48000,
+        "globalGainDb": 0.0,
+        "gainsDb": [
+          6.0
+        ],
+        "freqHz": [
+          1000.0
+        ],
+        "q": [
+          2.0
+        ],
+        "biquadType": [
+          8
+        ]
+      },
+      "output": {
+        "headerWordU32": 4017473,
+        "headerWordHex": "0x003d4d41",
+        "headerFields": {
+          "stageCountLowNibble": 1,
+          "bit6FixedFlag": 1,
+          "guardBitsFieldBits4to7": 4,
+          "gainQ12Signed24": 15693,
+          "gainQ12Hex": "0x003d4d"
+        },
+        "sampleRateIndex": 3,
+        "moduleIndex": 8,
+        "packedByteLength": 36,
+        "packedBytesHex": "0210080000001c0000000000414d3d006b10391f000000c01150542112f51a8500000040",
+        "packedSha256": "7fb0f006dfb28f9750ae1655cf875b251cf6ef2813cb4e15f06026e038b99607",
+        "quantizedStagesQ30": [
+          {
+            "b0": 523833451,
+            "b1": -1073741824,
+            "b2": 559173649,
+            "a1": -2061830894,
+            "a2": 1073741824,
+            "hexLE": [
+              "0x1f39106b",
+              "0xc0000000",
+              "0x21545011",
+              "0x851af512",
+              "0x40000000"
+            ]
+          }
+        ],
+        "correctGains": [
+          5.999999999890898
+        ],
+        "correctGainsInitialResponseDb": [
+          6.000000000109096
+        ],
+        "correctGainsFinalResponseDb": [
+          5.9999999999999964
+        ]
+      },
+      "verification": {
+        "unicorn_replay_exact": true,
+        "formula_reference_quantized_equal": true,
+        "formula_reference_packet_equal": true,
+        "formula_reference_correct_gains_max_abs_diff": 8.881784197001252e-16,
+        "formula_reference_response_db_max_abs_diff": 9.769962616701378e-15
+      }
+    },
+    {
+      "id": "v12_extreme_boost_plus24_20hz_q0p5_48k",
+      "name": "Extreme allowed boost +24 dB, 20 Hz, Q=0.5, custom peak",
+      "tags": [
+        "extreme-gain",
+        "boost",
+        "low-frequency",
+        "type0"
+      ],
+      "input": {
+        "sampleRate": 48000,
+        "globalGainDb": 0.0,
+        "gainsDb": [
+          24.0
+        ],
+        "freqHz": [
+          20.0
+        ],
+        "q": [
+          0.5
+        ],
+        "biquadType": [
+          0
+        ]
+      },
+      "output": {
+        "headerWordU32": 1048641,
+        "headerWordHex": "0x00100041",
+        "headerFields": {
+          "stageCountLowNibble": 1,
+          "bit6FixedFlag": 1,
+          "guardBitsFieldBits4to7": 4,
+          "gainQ12Signed24": 4096,
+          "gainQ12Hex": "0x001000"
+        },
+        "sampleRateIndex": 3,
+        "moduleIndex": 8,
+        "packedByteLength": 36,
+        "packedBytesHex": "0210080000001c0000000000410010005a417b42a7ac5580ab2e2f3da7ac55800570aa3f",
+        "packedSha256": "d6bee413e10e836f127aa1ebf6bfa35572e9b4f277e4553b8bd232067e52ea6b",
+        "quantizedStagesQ30": [
+          {
+            "b0": 1115373914,
+            "b1": -2141868889,
+            "b2": 1026502315,
+            "a1": -2141868889,
+            "a2": 1068134405,
+            "hexLE": [
+              "0x427b415a",
+              "0x8055aca7",
+              "0x3d2f2eab",
+              "0x8055aca7",
+              "0x3faa7005"
+            ]
+          }
+        ],
+        "correctGains": [
+          23.999999999998
+        ],
+        "correctGainsInitialResponseDb": [
+          24.000000000002007
+        ],
+        "correctGainsFinalResponseDb": [
+          23.999999999999993
+        ]
+      },
+      "verification": {
+        "unicorn_replay_exact": true,
+        "formula_reference_quantized_equal": true,
+        "formula_reference_packet_equal": true,
+        "formula_reference_correct_gains_max_abs_diff": 3.552713678800501e-14,
+        "formula_reference_response_db_max_abs_diff": 2.842170943040401e-14
+      }
+    },
+    {
+      "id": "v13_extreme_cut_minus24_18khz_q10_48k",
+      "name": "Extreme allowed cut -24 dB, 18 kHz, Q=10, RBJ peak",
+      "tags": [
+        "extreme-gain",
+        "cut",
+        "high-frequency",
+        "type5"
+      ],
+      "input": {
+        "sampleRate": 48000,
+        "globalGainDb": 0.0,
+        "gainsDb": [
+          -24.0
+        ],
+        "freqHz": [
+          18000.0
+        ],
+        "q": [
+          10.0
+        ],
+        "biquadType": [
+          5
+        ]
+      },
+      "output": {
+        "headerWordU32": 1048641,
+        "headerWordHex": "0x00100041",
+        "headerFields": {
+          "stageCountLowNibble": 1,
+          "bit6FixedFlag": 1,
+          "guardBitsFieldBits4to7": 4,
+          "gainQ12Signed24": 4096,
+          "gainQ12Hex": "0x001000"
+        },
+        "sampleRateIndex": 3,
+        "moduleIndex": 8,
+        "packedByteLength": 36,
+        "packedBytesHex": "0210080000001c0000000000410010003c019a38bb93574f27e79a37bb93574f63e83430",
+        "packedSha256": "68066f1388006911b6e473603029711a44bf392ffd2155c5cdc9bfc142b3aba5",
+        "quantizedStagesQ30": [
+          {
+            "b0": 949616956,
+            "b1": 1331139515,
+            "b2": 932898599,
+            "a1": 1331139515,
+            "a2": 808773731,
+            "hexLE": [
+              "0x389a013c",
+              "0x4f5793bb",
+              "0x379ae727",
+              "0x4f5793bb",
+              "0x3034e863"
+            ]
+          }
+        ],
+        "correctGains": [
+          -24.0
+        ],
+        "correctGainsInitialResponseDb": [
+          -23.999999890910168
+        ],
+        "correctGainsFinalResponseDb": [
+          -23.999999890910168
+        ]
+      },
+      "verification": {
+        "unicorn_replay_exact": true,
+        "formula_reference_quantized_equal": true,
+        "formula_reference_packet_equal": true,
+        "formula_reference_correct_gains_max_abs_diff": 0.0,
+        "formula_reference_response_db_max_abs_diff": 3.552713678800501e-15
+      }
+    },
+    {
+      "id": "v14_custom_peak_q0p3_plus6_48k",
+      "name": "Q variant: custom peak +6 dB, Q=0.3",
+      "tags": [
+        "q-variant",
+        "low-q",
+        "type0"
+      ],
+      "input": {
+        "sampleRate": 48000,
+        "globalGainDb": 0.0,
+        "gainsDb": [
+          6.0
+        ],
+        "freqHz": [
+          1000.0
+        ],
+        "q": [
+          0.3
+        ],
+        "biquadType": [
+          0
+        ]
+      },
+      "output": {
+        "headerWordU32": 1048641,
+        "headerWordHex": "0x00100041",
+        "headerFields": {
+          "stageCountLowNibble": 1,
+          "bit6FixedFlag": 1,
+          "guardBitsFieldBits4to7": 4,
+          "gainQ12Signed24": 4096,
+          "gainQ12Hex": "0x001000"
+        },
+        "sampleRateIndex": 3,
+        "moduleIndex": 8,
+        "packedByteLength": 36,
+        "packedBytesHex": "0210080000001c000000000041001000885f684b9fadd297bf13ab1d9fadd29748731329",
+        "packedSha256": "650313f2f6279da59a847d7cac54d1d4e97e79c5e0c811ac67dac838229174ab",
+        "quantizedStagesQ30": [
+          {
+            "b0": 1265131400,
+            "b1": -1747800673,
+            "b2": 497750975,
+            "a1": -1747800673,
+            "a2": 689140552,
+            "hexLE": [
+              "0x4b685f88",
+              "0x97d2ad9f",
+              "0x1dab13bf",
+              "0x97d2ad9f",
+              "0x29137348"
+            ]
+          }
+        ],
+        "correctGains": [
+          5.9999999998909095
+        ],
+        "correctGainsInitialResponseDb": [
+          6.0000000001090905
+        ],
+        "correctGainsFinalResponseDb": [
+          6.0
+        ]
+      },
+      "verification": {
+        "unicorn_replay_exact": true,
+        "formula_reference_quantized_equal": true,
+        "formula_reference_packet_equal": true,
+        "formula_reference_correct_gains_max_abs_diff": 4.440892098500626e-15,
+        "formula_reference_response_db_max_abs_diff": 2.6645352591003757e-15
+      }
+    },
+    {
+      "id": "v15_custom_peak_q12_plus6_48k",
+      "name": "Q variant: custom peak +6 dB, Q=12",
+      "tags": [
+        "q-variant",
+        "high-q",
+        "type0"
+      ],
+      "input": {
+        "sampleRate": 48000,
+        "globalGainDb": 0.0,
+        "gainsDb": [
+          6.0
+        ],
+        "freqHz": [
+          1000.0
+        ],
+        "q": [
+          12.0
+        ],
+        "biquadType": [
+          0
+        ]
+      },
+      "output": {
+        "headerWordU32": 1048641,
+        "headerWordHex": "0x00100041",
+        "headerFields": {
+          "stageCountLowNibble": 1,
+          "bit6FixedFlag": 1,
+          "guardBitsFieldBits4to7": 4,
+          "gainQ12Signed24": 4096,
+          "gainQ12Hex": "0x001000"
+        },
+        "sampleRateIndex": 3,
+        "moduleIndex": 8,
+        "packedByteLength": 36,
+        "packedBytesHex": "0210080000001c0000000000410010007e745840fa90c881f0caf53efa90c8816e3f4e3f",
+        "packedSha256": "4983c96315b7cb20acd4828e10733408f65b661b54ea5c03a57246c507141a8a",
+        "quantizedStagesQ30": [
+          {
+            "b0": 1079538814,
+            "b1": -2117562118,
+            "b2": 1056295664,
+            "a1": -2117562118,
+            "a2": 1062092654,
+            "hexLE": [
+              "0x4058747e",
+              "0x81c890fa",
+              "0x3ef5caf0",
+              "0x81c890fa",
+              "0x3f4e3f6e"
+            ]
+          }
+        ],
+        "correctGains": [
+          5.999999999890836
+        ],
+        "correctGainsInitialResponseDb": [
+          6.000000000109164
+        ],
+        "correctGainsFinalResponseDb": [
+          5.9999999999999325
+        ]
+      },
+      "verification": {
+        "unicorn_replay_exact": true,
+        "formula_reference_quantized_equal": true,
+        "formula_reference_packet_equal": true,
+        "formula_reference_correct_gains_max_abs_diff": 1.0746958878371515e-13,
+        "formula_reference_response_db_max_abs_diff": 1.9806378759312793e-13
+      }
+    },
+    {
+      "id": "v16_lowshelf_16k_minus6_global_plus2",
+      "name": "16 kHz low shelf -6 dB at 150 Hz, Q=1.2, global +2 dB",
+      "tags": [
+        "16000",
+        "lowshelf",
+        "global-gain",
+        "type1"
+      ],
+      "input": {
+        "sampleRate": 16000,
+        "globalGainDb": 2.0,
+        "gainsDb": [
+          -6.0
+        ],
+        "freqHz": [
+          150.0
+        ],
+        "q": [
+          1.2
+        ],
+        "biquadType": [
+          1
+        ]
+      },
+      "output": {
+        "headerWordU32": 1320257,
+        "headerWordHex": "0x00142541",
+        "headerFields": {
+          "stageCountLowNibble": 1,
+          "bit6FixedFlag": 1,
+          "guardBitsFieldBits4to7": 4,
+          "gainQ12Signed24": 5157,
+          "gainQ12Hex": "0x001425"
+        },
+        "sampleRateIndex": 0,
+        "moduleIndex": 6,
+        "packedByteLength": 36,
+        "packedBytesHex": "0210080000001c00000000004125140086c66e3f5371da83e3dcdd3cfee3ed831416603c",
+        "packedSha256": "7977b0acbed36a4cb642426ba99caace2f99d5c2014eb9973e39291464ca4df2",
+        "quantizedStagesQ30": [
+          {
+            "b0": 1064224390,
+            "b1": -2082836141,
+            "b2": 1021172963,
+            "a1": -2081561602,
+            "a2": 1012930068,
+            "hexLE": [
+              "0x3f6ec686",
+              "0x83da7153",
+              "0x3cdddce3",
+              "0x83ede3fe",
+              "0x3c601614"
+            ]
+          }
+        ],
+        "correctGains": [
+          -6.0000000017289405
+        ],
+        "correctGainsInitialResponseDb": [
+          -5.999999998271037
+        ],
+        "correctGainsFinalResponseDb": [
+          -5.999999999999992
+        ]
+      },
+      "verification": {
+        "unicorn_replay_exact": true,
+        "formula_reference_quantized_equal": true,
+        "formula_reference_packet_equal": true,
+        "formula_reference_correct_gains_max_abs_diff": 1.2434497875801753e-14,
+        "formula_reference_response_db_max_abs_diff": 1.509903313490213e-14
+      }
+    },
+    {
+      "id": "v17_highpass_96k_plus3",
+      "name": "96 kHz 2nd-order high-pass at 40 Hz with +3 dB linear gain input",
+      "tags": [
+        "96000",
+        "highpass",
+        "type4"
+      ],
+      "input": {
+        "sampleRate": 96000,
+        "globalGainDb": 0.0,
+        "gainsDb": [
+          3.0
+        ],
+        "freqHz": [
+          40.0
+        ],
+        "q": [
+          0.7071067811865476
+        ],
+        "biquadType": [
+          4
+        ]
+      },
+      "output": {
+        "headerWordU32": 2956865,
+        "headerWordHex": "0x002d1e41",
+        "headerFields": {
+          "stageCountLowNibble": 1,
+          "bit6FixedFlag": 1,
+          "guardBitsFieldBits4to7": 4,
+          "gainQ12Signed24": 11550,
+          "gainQ12Hex": "0x002d1e"
+        },
+        "sampleRateIndex": 4,
+        "moduleIndex": 9,
+        "packedByteLength": 36,
+        "packedBytesHex": "0210080000001c0000000000411e2d0000000020000000c000000020fca83c80b673c33f",
+        "packedSha256": "84d9999db888b3b60cd4de4c77cc84ad7eeb4cdd46486fedbe4d598227c51280",
+        "quantizedStagesQ30": [
+          {
+            "b0": 536870912,
+            "b1": -1073741824,
+            "b2": 536870912,
+            "a1": -2143508228,
+            "a2": 1069773750,
+            "hexLE": [
+              "0x20000000",
+              "0xc0000000",
+              "0x20000000",
+              "0x803ca8fc",
+              "0x3fc373b6"
+            ]
+          }
+        ],
+        "correctGains": [
+          2.9999999997823132
+        ],
+        "correctGainsInitialResponseDb": [
+          3.0000000002179243
+        ],
+        "correctGainsFinalResponseDb": [
+          2.9999999999999405
+        ]
+      },
+      "verification": {
+        "unicorn_replay_exact": true,
+        "formula_reference_quantized_equal": true,
+        "formula_reference_packet_equal": true,
+        "formula_reference_correct_gains_max_abs_diff": 1.7541523789077473e-13,
+        "formula_reference_response_db_max_abs_diff": 2.788880237858393e-13
+      }
+    },
+    {
+      "id": "v18_highshelf_192k_minus9_global_plus6",
+      "name": "192 kHz high shelf -9 dB at 12 kHz, Q=2, global +6 dB",
+      "tags": [
+        "192000",
+        "highshelf",
+        "global-gain",
+        "type2"
+      ],
+      "input": {
+        "sampleRate": 192000,
+        "globalGainDb": 6.0,
+        "gainsDb": [
+          -9.0
+        ],
+        "freqHz": [
+          12000.0
+        ],
+        "q": [
+          2.0
+        ],
+        "biquadType": [
+          2
+        ]
+      },
+      "output": {
+        "headerWordU32": 2092353,
+        "headerWordHex": "0x001fed41",
+        "headerFields": {
+          "stageCountLowNibble": 1,
+          "bit6FixedFlag": 1,
+          "guardBitsFieldBits4to7": 4,
+          "gainQ12Signed24": 8173,
+          "gainQ12Hex": "0x001fed"
+        },
+        "sampleRateIndex": 5,
+        "moduleIndex": 10,
+        "packedByteLength": 36,
+        "packedBytesHex": "0210080000001c000000000041ed1f0049f5aa186d7077d97b53591303a3698e2f161237",
+        "packedSha256": "be5018defae301fc9b4bd1aad598a117eb3658c4c01f202864b541686cf8e773",
+        "quantizedStagesQ30": [
+          {
+            "b0": 413857097,
+            "b1": -646483859,
+            "b2": 324621179,
+            "a1": -1905679613,
+            "a2": 923932207,
+            "hexLE": [
+              "0x18aaf549",
+              "0xd977706d",
+              "0x1359537b",
+              "0x8e69a303",
+              "0x3712162f"
+            ]
+          }
+        ],
+        "correctGains": [
+          -9.000000003449724
+        ],
+        "correctGainsInitialResponseDb": [
+          -8.999999996550281
+        ],
+        "correctGainsFinalResponseDb": [
+          -9.000000000000004
+        ]
+      },
+      "verification": {
+        "unicorn_replay_exact": true,
+        "formula_reference_quantized_equal": true,
+        "formula_reference_packet_equal": true,
+        "formula_reference_correct_gains_max_abs_diff": 0.0,
+        "formula_reference_response_db_max_abs_diff": 5.329070518200751e-15
+      }
+    },
+    {
+      "id": "v19_lowpass_gain_clamp_plus24_48k",
+      "name": "Low-pass with +24 dB request exercising LowPassFilter's linear-gain clamp to 6",
+      "tags": [
+        "lowpass",
+        "clamp",
+        "extreme-gain",
+        "type3"
+      ],
+      "input": {
+        "sampleRate": 48000,
+        "globalGainDb": 0.0,
+        "gainsDb": [
+          24.0
+        ],
+        "freqHz": [
+          1000.0
+        ],
+        "q": [
+          1.0
+        ],
+        "biquadType": [
+          3
+        ]
+      },
+      "output": {
+        "headerWordU32": 1048641,
+        "headerWordHex": "0x00100041",
+        "headerFields": {
+          "stageCountLowNibble": 1,
+          "bit6FixedFlag": 1,
+          "guardBitsFieldBits4to7": 4,
+          "gainQ12Signed24": 4096,
+          "gainQ12Hex": "0x001000"
+        },
+        "sampleRateIndex": 3,
+        "moduleIndex": 8,
+        "packedByteLength": 36,
+        "packedBytesHex": "0210080000001c0000000000410010008ef880011cf101038ef88001a373d18b11322f35",
+        "packedSha256": "1bbcdcaaede57a2b5fa25f3a27ba92baff91caab8b4a0cffc381a4a91726bd2c",
+        "quantizedStagesQ30": [
+          {
+            "b0": 25229454,
+            "b1": 50458908,
+            "b2": 25229454,
+            "a1": -1949207645,
+            "a2": 892285457,
+            "hexLE": [
+              "0x0180f88e",
+              "0x0301f11c",
+              "0x0180f88e",
+              "0x8bd173a3",
+              "0x352f3211"
+            ]
+          }
+        ],
+        "correctGains": [
+          23.99999999999827
+        ],
+        "correctGainsInitialResponseDb": [
+          24.00000000000173
+        ],
+        "correctGainsFinalResponseDb": [
+          24.0
+        ]
+      },
+      "verification": {
+        "unicorn_replay_exact": true,
+        "formula_reference_quantized_equal": true,
+        "formula_reference_packet_equal": true,
+        "formula_reference_correct_gains_max_abs_diff": 1.0658141036401503e-14,
+        "formula_reference_response_db_max_abs_diff": 1.0658141036401503e-14
+      }
+    },
+    {
+      "id": "v20_multiband_10stage_48k_alltypes",
+      "name": "Synthetic 10-band profile-like mix using all nine type codes at 48 kHz, global -1.5 dB",
+      "tags": [
+        "multiband",
+        "10-stage",
+        "synthetic-profile",
+        "all-types"
+      ],
+      "input": {
+        "sampleRate": 48000,
+        "globalGainDb": -1.5,
+        "gainsDb": [
+          4.0,
+          2.5,
+          0.0,
+          -3.0,
+          1.5,
+          3.0,
+          -2.0,
+          -4.5,
+          2.0,
+          -1.0
+        ],
+        "freqHz": [
+          31.5,
+          80.0,
+          200.0,
+          400.0,
+          1000.0,
+          2200.0,
+          4500.0,
+          8000.0,
+          12000.0,
+          16000.0
+        ],
+        "q": [
+          0.7071067811865476,
+          1.0,
+          1.2,
+          2.0,
+          1.4142135623730951,
+          3.0,
+          2.5,
+          5.0,
+          1.0,
+          0.7071067811865476
+        ],
+        "biquadType": [
+          1,
+          0,
+          0,
+          5,
+          3,
+          4,
+          6,
+          7,
+          8,
+          2
+        ]
+      },
+      "output": {
+        "headerWordU32": 2032970,
+        "headerWordHex": "0x001f054a",
+        "headerFields": {
+          "stageCountLowNibble": 10,
+          "bit6FixedFlag": 1,
+          "guardBitsFieldBits4to7": 4,
+          "gainQ12Signed24": 7941,
+          "gainQ12Hex": "0x001f05"
+        },
+        "sampleRateIndex": 3,
+        "moduleIndex": 8,
+        "packedByteLength": 216,
+        "packedBytesHex": "021035000000d000000000004a051f0005070b40da365580ac1ba03f552655802b12ab3f6c761c406d77ac80b6db383f6d77ac802252553f00000040abb16c81e2699e3eabb16c81e2699e3e0ebbb63fa3f821829284533ea3f82182a03f0a3ea8414c004f839800a8414c00a373d18b11322f3500000020000000c00000002071e8cb99b3cf972a5575150500000000ab8aeafa350737a0411f3333d9811523277eeadcd981152342cf19c57d61cc354c69db1a00000000e43b925000000000000000402f0e823d2f08fe278f52360ff166c025fd01f60e",
+        "packedSha256": "efafa54af7b4b37af392fcae536934b4cde37628ad94a53a3154cbd526580703",
+        "quantizedStagesQ30": [
+          {
+            "b0": 1074464517,
+            "b1": -2141899046,
+            "b2": 1067457452,
+            "a1": -2141903275,
+            "a2": 1068175915,
+            "hexLE": [
+              "0x400b0705",
+              "0x805536da",
+              "0x3fa01bac",
+              "0x80552655",
+              "0x3fab122b"
+            ]
+          },
+          {
+            "b0": 1075607148,
+            "b1": -2136180883,
+            "b2": 1060690870,
+            "a1": -2136180883,
+            "a2": 1062556194,
+            "hexLE": [
+              "0x401c766c",
+              "0x80ac776d",
+              "0x3f38dbb6",
+              "0x80ac776d",
+              "0x3f555222"
+            ]
+          },
+          {
+            "b0": 1073741824,
+            "b1": -2123583061,
+            "b2": 1050569186,
+            "a1": -2123583061,
+            "a2": 1050569186,
+            "hexLE": [
+              "0x40000000",
+              "0x816cb1ab",
+              "0x3e9e69e2",
+              "0x816cb1ab",
+              "0x3e9e69e2"
+            ]
+          },
+          {
+            "b0": 1068940046,
+            "b1": -2111702877,
+            "b2": 1045660818,
+            "a1": -2111702877,
+            "a2": 1040859040,
+            "hexLE": [
+              "0x3fb6bb0e",
+              "0x8221f8a3",
+              "0x3e538492",
+              "0x8221f8a3",
+              "0x3e0a3fa0"
+            ]
+          },
+          {
+            "b0": 4997544,
+            "b1": 9995087,
+            "b2": 4997544,
+            "a1": -1949207645,
+            "a2": 892285457,
+            "hexLE": [
+              "0x004c41a8",
+              "0x0098834f",
+              "0x004c41a8",
+              "0x8bd173a3",
+              "0x352f3211"
+            ]
+          },
+          {
+            "b0": 536870912,
+            "b1": -1073741824,
+            "b2": 536870912,
+            "a1": -1714689935,
+            "a2": 714592179,
+            "hexLE": [
+              "0x20000000",
+              "0xc0000000",
+              "0x20000000",
+              "0x99cbe871",
+              "0x2a97cfb3"
+            ]
+          },
+          {
+            "b0": 85292373,
+            "b1": 0,
+            "b2": -85292373,
+            "a1": -1607006411,
+            "a2": 858988353,
+            "hexLE": [
+              "0x05157555",
+              "0x00000000",
+              "0xfaea8aab",
+              "0xa0370735",
+              "0x33331f41"
+            ]
+          },
+          {
+            "b0": 588612057,
+            "b1": -588612057,
+            "b2": 588612057,
+            "a1": -988164286,
+            "a2": 902586749,
+            "hexLE": [
+              "0x231581d9",
+              "0xdcea7e27",
+              "0x231581d9",
+              "0xc519cf42",
+              "0x35cc617d"
+            ]
+          },
+          {
+            "b0": 450586956,
+            "b1": 0,
+            "b2": 1351760868,
+            "a1": 0,
+            "a2": 1073741824,
+            "hexLE": [
+              "0x1adb694c",
+              "0x00000000",
+              "0x50923be4",
+              "0x00000000",
+              "0x40000000"
+            ]
+          },
+          {
+            "b0": 1031933487,
+            "b1": 670959663,
+            "b2": 255218319,
+            "a1": 633366257,
+            "a2": 251003389,
+            "hexLE": [
+              "0x3d820e2f",
+              "0x27fe082f",
+              "0x0f36528f",
+              "0x25c066f1",
+              "0x0ef601fd"
+            ]
+          }
+        ],
+        "correctGains": [
+          4.0,
+          1.5,
+          0.0,
+          -3.0,
+          1.5,
+          3.0,
+          -2.0,
+          -5.5,
+          24.0,
+          -23.0
+        ],
+        "correctGainsInitialResponseDb": [
+          4.5588877111872685,
+          4.097113913195643,
+          0.5267146725541039,
+          -2.587943539594485,
+          1.4392316683420507,
+          3.0622321984626,
+          -1.797228350101907,
+          -3.919935114756633,
+          0.7369734619339601,
+          0.3237179845347635
+        ],
+        "correctGainsFinalResponseDb": [
+          4.299740029233141,
+          3.0787387292948276,
+          0.15774386916805416,
+          -2.9673471547856343,
+          0.7229802634127918,
+          2.312092008141219,
+          -2.168531555950487,
+          -4.486991841096668,
+          0.9888815132497015,
+          -0.9665116901810862
+        ]
+      },
+      "verification": {
+        "unicorn_replay_exact": true,
+        "formula_reference_quantized_equal": true,
+        "formula_reference_packet_equal": true,
+        "formula_reference_correct_gains_max_abs_diff": 0.0,
+        "formula_reference_response_db_max_abs_diff": 1.8705037518884637e-12
+      },
+      "syntheticProfileNote": "Synthetic parameter combination constructed to exercise the native codec; not an extracted SteelSeries preset/profile."
+    },
+    {
+      "id": "v21_multiband_3stage_44k1",
+      "name": "Three-stage 44.1 kHz mix: low shelf, RBJ peak, high shelf",
+      "tags": [
+        "multiband",
+        "44100",
+        "synthetic-profile"
+      ],
+      "input": {
+        "sampleRate": 44100,
+        "globalGainDb": 0.0,
+        "gainsDb": [
+          5.0,
+          -4.0,
+          3.0
+        ],
+        "freqHz": [
+          100.0,
+          1000.0,
+          8000.0
+        ],
+        "q": [
+          0.8,
+          2.5,
+          1.2
+        ],
+        "biquadType": [
+          1,
+          5,
+          2
+        ]
+      },
+      "output": {
+        "headerWordU32": 1048643,
+        "headerWordHex": "0x00100043",
+        "headerFields": {
+          "stageCountLowNibble": 3,
+          "bit6FixedFlag": 1,
+          "guardBitsFieldBits4to7": 4,
+          "gainQ12Signed24": 4096,
+          "gainQ12Hex": "0x001000"
+        },
+        "sampleRateIndex": 2,
+        "moduleIndex": 7,
+        "packedByteLength": 76,
+        "packedBytesHex": "021012000000440000000000430010009d4b2a40ef2dfe8024eddb3e6237fd803442053f704a2f3f82a5ab85e79f653c82a5ab8557ea943b47502550f0b7d7c661795d25ab5459e0ed2c011c",
+        "packedSha256": "da20be1c3855c058ac0ca02ea082a53c740c5ed8ee1c533023280b7e888c59ed",
+        "quantizedStagesQ30": [
+          {
+            "b0": 1076513693,
+            "b1": -2130825745,
+            "b2": 1054600484,
+            "a1": -2130888862,
+            "a2": 1057309236,
+            "hexLE": [
+              "0x402a4b9d",
+              "0x80fe2def",
+              "0x3edbed24",
+              "0x80fd3762",
+              "0x3f054234"
+            ]
+          },
+          {
+            "b0": 1060063856,
+            "b1": -2052348542,
+            "b2": 1013293031,
+            "a1": -2052348542,
+            "a2": 999615063,
+            "hexLE": [
+              "0x3f2f4a70",
+              "0x85aba582",
+              "0x3c659fe7",
+              "0x85aba582",
+              "0x3b94ea57"
+            ]
+          },
+          {
+            "b0": 1344622663,
+            "b1": -958941200,
+            "b2": 626882913,
+            "a1": -531016533,
+            "a2": 469839085,
+            "hexLE": [
+              "0x50255047",
+              "0xc6d7b7f0",
+              "0x255d7961",
+              "0xe05954ab",
+              "0x1c012ced"
+            ]
+          }
+        ],
+        "correctGains": [
+          5.010993233220321,
+          -4.204146282659886,
+          3.0126479722099364
+        ],
+        "correctGainsInitialResponseDb": [
+          4.989859734787358,
+          -3.7967219481500005,
+          2.988414880181425
+        ],
+        "correctGainsFinalResponseDb": [
+          4.999999999999957,
+          -3.999999999999925,
+          2.9999999999999982
+        ]
+      },
+      "verification": {
+        "unicorn_replay_exact": true,
+        "formula_reference_quantized_equal": true,
+        "formula_reference_packet_equal": true,
+        "formula_reference_correct_gains_max_abs_diff": 4.1744385725905886e-14,
+        "formula_reference_response_db_max_abs_diff": 4.3520742565306136e-14
+      },
+      "syntheticProfileNote": "Synthetic parameter combination constructed to exercise the native codec; not an extracted SteelSeries preset/profile."
+    }
+  ]
+}
